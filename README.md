@@ -5,7 +5,8 @@ Página de donaciones estilo Charidy para la campaña **Binián Atid** (בניי
 - **Meta:** USD 30.000, duplicada x2 por padrinos → **USD 60.000**.
 - **Contador en vivo:** se actualiza solo cada 20 segundos y muestra cada donación duplicada.
 - **Pago único o mensual** durante la cantidad de meses que elija el donante (2 a 60). Como en Charidy, el total comprometido suma al contador desde el primer pago.
-- **Mercado Pago** (en pesos, con la cotización configurada) y **PayPal** (en dólares).
+- **Mercado Pago** (en pesos, con la cotización configurada), **PayPal** (en dólares) y **transferencia bancaria** con comprobante (solo pago único). La página muestra solo los medios configurados.
+- **Embajadores:** cada uno con su link (`?ref=nombre-apellido`), su meta y su recaudación.
 - Dedicatorias (en honor / en memoria), mensaje, donación anónima y elección del área.
 
 ## Cómo está armado
@@ -17,6 +18,8 @@ Página de donaciones estilo Charidy para la campaña **Binián Atid** (בניי
 | Crear el pago | Edge function `create-donation` |
 | Confirmación Mercado Pago | Edge function `mp-webhook` |
 | Confirmación PayPal | Edge function `paypal-return` |
+| Comprobantes de transferencia | Edge function `transfer-receipt` → bucket privado `receipts` |
+| Panel de administración | `admin.html` (acceso: tabla `admins`) |
 
 ## Puesta en marcha (una sola vez)
 
@@ -29,11 +32,17 @@ Página de donaciones estilo Charidy para la campaña **Binián Atid** (בניי
 3. **GitHub Pages** → Settings › Pages › Source: *GitHub Actions*. Al hacer merge a `main`, la página se publica en
    `https://direccioncomunitaria-stack.github.io/Socios/` (si cambia la URL, actualizar `site_url` en `campaign_settings`).
 
-## Administrar la campaña (Supabase › Table editor)
+## Administrar la campaña (`admin.html`)
 
-- `campaign_settings`: meta (`goal_usd`), multiplicador (`match_multiplier`), cotización (`ars_per_usd`), fecha de cierre (`ends_at`).
-- `donations`: todas las donaciones. Para cargar una **donación en efectivo o transferencia**, agregar una fila con
-  `provider = offline`, `status = approved`, `approved_at = now()`, `name`, `amount_usd` y `months`.
-  Para sacar una donación del contador, cambiar `status` a `cancelled`.
+- **Donaciones:** ver todas, abrir comprobantes y confirmar o rechazar transferencias. Al confirmar se puede corregir el monto
+  realmente recibido; recién ahí la donación suma al contador.
+- **Embajadores:** agregar, copiar el link, ocultar.
+- **Configuración:** cotización, último día de campaña, contacto del pie y cuentas bancarias en pesos y dólares.
 
-Textos, áreas e imágenes salen del *Binian-Atid-Dossier-2026*. Para cambiar el contacto del pie, editar `CONTACT` en `index.html`.
+Desde Supabase › Table editor:
+
+- `campaign_settings`: meta (`goal_usd`) y multiplicador (`match_multiplier`).
+- `donations`: para cargar una donación en **efectivo**, agregar una fila con `provider = offline`, `status = approved`,
+  `approved_at = now()`, `name`, `amount_usd` y `months`. Para sacar una donación del contador, cambiar `status` a `cancelled`.
+
+Textos, áreas e imágenes salen del *Binian-Atid-Dossier-2026*.

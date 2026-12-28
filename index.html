@@ -211,6 +211,25 @@
   .ferr{color:var(--err);font-size:14px;margin:8px 0 0;min-height:1em}
   .secure{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0}
 
+  /* Embajadores */
+  [hidden]{display:none!important}
+  .amb-banner{padding:22px 28px!important;margin-bottom:16px;border-top:4px solid var(--gold)}
+  .amb-banner h2{margin:4px 0;color:var(--navy);font-size:30px}
+  .amb-banner p{margin:0;color:var(--muted)}
+  .ambs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .amb{padding:18px;color:inherit;text-decoration:none;display:block}
+  .amb:hover{border-color:var(--gold)}
+  .amb b.n{font-family:"Playfair Display",serif;font-size:20px;color:var(--navy)}
+  .amb .bar,.amb-banner .bar{height:10px;margin:12px 0 8px}
+  .bank{background:var(--bg);border-radius:12px;padding:6px 14px;margin:14px 0}
+  .bank div{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .bank div:last-child{border:0}
+  .bank span{color:var(--muted);width:62px;flex:none}
+  .bank b{flex:1;overflow-wrap:anywhere;color:var(--navy)}
+  .bank button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+  .filebox{border:2px dashed var(--gold);border-radius:12px;background:var(--gold-soft);padding:16px;font-size:14px}
+  .filebox input{display:block;margin-top:8px;width:100%;font:inherit}
+
   .toast{position:fixed;left:16px;bottom:16px;z-index:40;visibility:hidden;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px 16px;max-width:320px;transform:translateY(150%);transition:transform .4s}
   .toast.on{transform:none;visibility:visible}
   .toast b{color:var(--navy)}
@@ -261,6 +280,7 @@
 
 <section class="stats">
   <div class="wrap">
+    <div class="card amb-banner" id="ambBanner" hidden></div>
     <div class="card">
       <div class="stats-grid">
         <div>
@@ -300,6 +320,7 @@
 
     <nav class="tabs" role="tablist">
       <button class="on" data-tab="donors">Donantes <span class="count" id="tabDonors">0</span></button>
+      <button data-tab="ambs" id="tabAmbs" hidden>Embajadores <span class="count" id="tabAmbsN">0</span></button>
       <button data-tab="areas">Los dos ejes</button>
       <button data-tab="about">Sobre la campaña</button>
       <button data-tab="photos">Fotos</button>
@@ -315,6 +336,12 @@
         </select>
       </div>
       <div class="donors" id="donors"></div>
+    </div>
+
+    <div class="panel" id="p-ambs">
+      <div class="panel-head"><div class="eyebrow">Embajadores</div><h2>Quienes llevan la campaña más lejos</h2>
+        <p>Cada embajador tiene su link y su meta. Entrá a su página para donar a través suyo.</p></div>
+      <div class="ambs" id="ambs"></div>
     </div>
 
     <div class="panel" id="p-areas">
@@ -342,8 +369,8 @@
           <h3>¿Cómo funciona?</h3>
           <ol class="steps">
             <li>Elegí un monto y si querés pagar <b>una vez</b> o <b>en cuotas mensuales</b>, durante la cantidad de meses que prefieras.</li>
-            <li>Pagá con <b>Mercado Pago</b> (en pesos) o <b>PayPal</b> (en dólares).</li>
-            <li>Tu donación se <b>duplica</b> y suma al contador apenas se confirma el pago.</li>
+            <li>Pagá con <b>Mercado Pago</b> (en pesos), <b>PayPal</b> (en dólares) o <b>transferencia bancaria</b>.</li>
+            <li>Tu donación se <b>duplica</b> y suma al contador apenas se confirma el pago. Las transferencias las confirma nuestro equipo.</li>
             <li>Si elegís cuotas, el total comprometido cuenta desde el primer pago.</li>
           </ol>
         </div>
@@ -392,9 +419,14 @@
     <div class="impact" id="impact"></div>
 
     <div class="sec">Medio de pago</div>
-    <div class="pay">
-      <label><input type="radio" name="prov" value="mercadopago" checked><b>Mercado Pago</b><small>En pesos · tarjeta, débito o dinero en cuenta</small></label>
-      <label><input type="radio" name="prov" value="paypal"><b>PayPal</b><small>En dólares · tarjeta internacional</small></label>
+    <div class="pay" id="pay">
+      <label data-p="mercadopago"><input type="radio" name="prov" value="mercadopago" checked><b>Mercado Pago</b><small>En pesos · tarjeta, débito o dinero en cuenta</small></label>
+      <label data-p="paypal"><input type="radio" name="prov" value="paypal"><b>PayPal</b><small>En dólares · tarjeta internacional</small></label>
+      <label data-p="transfer"><input type="radio" name="prov" value="transfer"><b>Transferencia</b><small>Alias o CBU · solo pago único</small></label>
+    </div>
+    <div class="seg" id="cur" style="margin-top:8px" hidden>
+      <button type="button" data-c="ARS">En pesos</button>
+      <button type="button" data-c="USD">En dólares</button>
     </div>
 
     <div class="sec">Tus datos</div>
@@ -406,6 +438,7 @@
       <div class="field"><label for="mPhone">Teléfono (opcional)</label><input id="mPhone" type="tel" autocomplete="tel" maxlength="40"></div>
       <div class="field"><label for="mArea">Destino</label><select id="mArea"><option value="">Donde más se necesite</option></select></div>
     </div>
+    <div class="field" id="ambField" hidden><label for="mAmb">Embajador/a (opcional)</label><select id="mAmb"></select></div>
     <label class="row"><input type="checkbox" id="mDed"> Dedicar mi donación</label>
     <div class="dedic two" id="dedic">
       <div class="field"><select id="mDedType"><option value="En honor de">En honor de</option><option value="En memoria de">En memoria de</option></select></div>
@@ -416,7 +449,22 @@
 
     <button class="btn btn-gold go" id="mGo">Donar</button>
     <div class="ferr" id="mErr" role="alert"></div>
-    <p class="secure">🔒 El pago se procesa en la plataforma segura de Mercado Pago o PayPal.</p>
+    <p class="secure" id="secure"></p>
+  </div>
+</div>
+
+<!-- Modal de transferencia -->
+<div class="modal" id="transfer" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <div class="card">
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <h3 id="tTitle">Transferí <span id="tAmount"></span></h3>
+    <div style="color:var(--muted);font-size:14px">Hacé la transferencia a esta cuenta y después subí el comprobante.</div>
+    <div class="bank" id="bank"></div>
+    <div class="filebox"><label for="tFile"><b>Comprobante</b> (foto, captura o PDF, hasta 5 MB)</label>
+      <input type="file" id="tFile" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+    <button class="btn btn-gold go" id="tGo" style="margin-top:14px">Enviar comprobante</button>
+    <div class="ferr" id="tErr" role="alert"></div>
+    <p class="secure">Tu donación suma al contador cuando nuestro equipo confirma la transferencia.</p>
   </div>
 </div>
 
@@ -434,12 +482,11 @@
 <script>
 /* =====================================================================
    CONFIGURACIÓN
-   Meta, multiplicador (x2), cotización y fecha de cierre se manejan desde
-   Supabase → tabla campaign_settings. Acá solo se configura la conexión.
+   Cotización, fecha de cierre, contacto, datos bancarios y embajadores se
+   manejan desde admin.html. Meta y multiplicador, en Supabase → campaign_settings. Acá solo se configura la conexión.
    ===================================================================== */
 const SUPABASE_URL = "https://mwgcihrwmezqhcnhmimc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_P9TrYnD7lZDZDL7sdcTW4A_7x26vGdV";   // clave pública (es segura en el navegador)
-const CONTACT = "Contacto: [nombre · tel · email]";
 const PRESETS = [36, 72, 180, 360, 500, 1000];
 const MONTHLY_PRESETS = [18, 36, 50, 100, 180, 360];   // montos sugeridos por mes
 const MONTH_OPTIONS = [3, 6, 10, 12, 18, 24];
@@ -447,7 +494,9 @@ const MONTH_OPTIONS = [3, 6, 10, 12, 18, 24];
 /* Valores por defecto mientras carga (y si no hay conexión). */
 let C = { goal_usd: 30000, match_multiplier: 2, ars_per_usd: 1460, ends_at: "2026-12-31T23:59:00-03:00",
           raised_usd: 0, given_usd: 0, donors: 0, by_area: {} };
-let DONORS = [];
+let DONORS = [], AMBS = [];
+let PAY = { mercadopago: true, paypal: true, transfer: [] };   // se actualiza con lo que esté configurado
+const REF = (new URLSearchParams(location.search).get("ref") || "").toLowerCase();   // link de embajador
 
 const AREAS = [
   { id: "agudas", num: "01", name: "Agudas Ajim", short: "Agudas Ajim (templo)", kicker: "El templo", img: "img/templo-render.jpg",
@@ -597,10 +646,29 @@ function renderDonors(){
       <div class="rec">${d.months>1?`${usd(d.amount_usd)}/mes × ${d.months} meses`:`Donó ${usd(d.total_usd)}`}</div>
       ${d.dedication?`<div class="ded">${esc(d.dedication)}</div>`:""}
       ${d.message?`<div class="msg">“${esc(d.message)}”</div>`:""}
-      <div class="when">${ago(d.approved_at)}${areaName(d.area)?` · ${esc(areaName(d.area))}`:""}</div></div></div>`).join("")
+      <div class="when">${ago(d.approved_at)}${areaName(d.area)?` · ${esc(areaName(d.area))}`:""}${ambName(d.ambassador)?` · vía ${esc(ambName(d.ambassador))}`:""}</div></div></div>`).join("")
     || `<p style="color:var(--muted)">No hay resultados.</p>`;
 }
 $("#q").oninput = renderDonors; $("#sort").onchange = renderDonors;
+
+/* ---------- embajadores ---------- */
+const ambPct = a => Math.min(100, Math.floor(a.raised_usd / a.goal_usd * 100));
+const ambProgress = a => `<div class="bar"><span style="width:${ambPct(a)}%"></span></div>
+  <div class="bar-meta"><span><b>${usd(a.raised_usd)}</b> de ${usd(a.goal_usd)}</span><span><b>${a.donors}</b> ${+a.donors===1?"donante":"donantes"}</span></div>`;
+function renderAmbs(){
+  $("#tabAmbs").hidden = $("#ambField").hidden = !AMBS.length;
+  $("#tabAmbsN").textContent = AMBS.length;
+  $("#ambs").innerHTML = AMBS.map(a => `<a class="card amb" href="?ref=${encodeURIComponent(a.slug)}"><b class="n">${esc(a.name)}</b>${ambProgress(a)}</a>`).join("");
+  const me = AMBS.find(a => a.slug === REF);
+  $("#ambBanner").hidden = !me;
+  if (me) $("#ambBanner").innerHTML = `<div class="eyebrow" style="color:var(--gold-2)">Embajador/a de Binián Atid</div><h2>${esc(me.name)}</h2>
+    <p>${esc(me.message || "Sumate a mi objetivo personal para construir el futuro de nuestra comunidad.")}</p>${ambProgress(me)}
+    <a href="${location.pathname}" style="font-size:13px;color:var(--gold-2)">Ver la campaña general</a>`;
+  const sel = $("#mAmb"), first = !sel.options.length, cur = first ? (me ? REF : "") : sel.value;
+  sel.innerHTML = `<option value="">Campaña general</option>` + [...AMBS].sort((a,b)=>a.name.localeCompare(b.name)).map(a=>`<option value="${esc(a.slug)}">${esc(a.name)}</option>`).join("");
+  sel.value = AMBS.some(a => a.slug === cur) ? cur : "";
+}
+const ambName = s => AMBS.find(a => a.slug === s)?.name;
 
 /* ---------- photos & lightbox ---------- */
 const allPhotos = AREAS.flatMap(a => a.gallery).filter((v,i,arr)=>arr.findIndex(x=>x[0]===v[0])===i);
@@ -617,11 +685,12 @@ function toast(html){ $("#toast").innerHTML = html; $("#toast").classList.add("o
 let firstLoad = true;
 async function load(){
   try {
-    const [c, d] = await Promise.all([rpc("get_campaign"), rpc("get_donors", { p_limit: 500, p_offset: 0 })]);
+    const [c, d, am] = await Promise.all([rpc("get_campaign"), rpc("get_donors", { p_limit: 500, p_offset: 0 }), rpc("get_ambassadors")]);
     const known = new Set(DONORS.map(x=>x.id));
     const fresh = firstLoad ? [] : d.filter(x => !known.has(x.id));
-    C = { ...C, ...c }; DONORS = d;
-    renderStats(); renderDonors(); renderQuick(); tick();
+    C = { ...C, ...c }; DONORS = d; AMBS = am;
+    $("#contact").textContent = C.contact || "";
+    renderAmbs(); renderStats(); renderDonors(); renderQuick(); tick();
     if (fresh.length) toast(`<b>${esc(fresh[0].display_name)}</b> acaba de donar <b>${usd(fresh[0].matched_usd)}</b> (x${M()}) 🎉`);
   } catch (e) {
     console.warn("Sin conexión con la base de datos", e);
@@ -634,7 +703,7 @@ load(); setInterval(load, 20000);
 /* =====================================================================
    MODAL DE DONACIÓN (único / mensual por N meses)
    ===================================================================== */
-const st = { freq: "once", months: 12, split: false, title: "" };
+const st = { freq: "once", months: 12, split: false, title: "", cur: "ARS" };
 $("#mArea").innerHTML += AREAS.filter(a=>!a.funded).map(a=>`<option value="${a.id}">${esc(a.short)}</option>`).join("");
 $("#monthChips").innerHTML = MONTH_OPTIONS.map(m=>`<button data-m="${m}">${m}</button>`).join("")
   + `<input id="mMonths" type="number" min="2" max="60" placeholder="Otro" aria-label="Otra cantidad de meses">`;
@@ -645,7 +714,31 @@ function renderPresets(){
   $("#amounts").innerHTML = list.map(a=>`<button data-a="${a}"><b>${usd(a)}</b><small>vale ${usd(a*M()*(per?st.months:1))}</small></button>`).join("");
   $$("#amounts button").forEach(b => b.onclick = () => { $("#mAmount").value = b.dataset.a; upd(); });
 }
+/* ---------- medios de pago disponibles ---------- */
+const prov = () => document.querySelector('input[name="prov"]:checked')?.value;
+function renderPay(){
+  const can = { mercadopago: PAY.mercadopago, paypal: PAY.paypal, transfer: PAY.transfer.length > 0 && st.freq !== "monthly" };
+  $$("#pay label").forEach(l => l.hidden = !can[l.dataset.p]);
+  if (!can[prov()]){
+    $$('input[name="prov"]').forEach(i => i.checked = false);
+    const next = Object.keys(can).find(k => can[k]);
+    if (next) document.querySelector(`input[name="prov"][value="${next}"]`).checked = true;
+  }
+  if (!PAY.transfer.includes(st.cur)) st.cur = PAY.transfer[0] || "ARS";
+  $("#cur").hidden = prov() !== "transfer" || PAY.transfer.length < 2;
+  $$("#cur button").forEach(b => b.classList.toggle("on", b.dataset.c === st.cur));
+  const p = prov();
+  $("#mGo").disabled = !p;
+  $("#secure").textContent = !p ? (st.freq === "monthly" ? "El pago mensual todavía no está disponible. Probá con un pago único." : "Los pagos todavía no están habilitados. Volvé a intentarlo pronto.")
+    : p === "transfer" ? "En el próximo paso te mostramos los datos de la cuenta." : "🔒 El pago se procesa en la plataforma segura de Mercado Pago o PayPal.";
+}
+$$('input[name="prov"]').forEach(i => i.onchange = renderPay);
+$$("#cur button").forEach(b => b.onclick = () => { st.cur = b.dataset.c; renderPay(); });
+fetch(`${SUPABASE_URL}/functions/v1/create-donation`, { headers: { apikey: SUPABASE_KEY } })
+  .then(r => r.ok ? r.json() : null).then(p => { if (p){ PAY = p; renderPay(); } }).catch(()=>{});
+
 function upd(){
+  renderPay();
   const v = +$("#mAmount").value || 0, monthly = st.freq === "monthly";
   const n = monthly ? st.months : 1;
   const per = monthly && st.split ? Math.round(v / n * 100) / 100 : v;
@@ -692,7 +785,8 @@ $("#mGo").onclick = async () => {
   if (!(per >= 1)) return err(monthly ? "El monto por mes debe ser de al menos USD 1." : "Ingresá un monto válido.");
   if (!name) return err("Completá tu nombre.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Ingresá un email válido.");
-  const provider = document.querySelector('input[name="prov"]:checked').value;
+  const provider = prov();
+  if (!provider) return;
   const dedication = $("#mDed").checked && $("#mDedName").value.trim() ? `${$("#mDedType").value} ${$("#mDedName").value.trim()}` : "";
   const msg = [st.title, $("#mMsg").value.trim()].filter(Boolean).join(" · ");
   $("#mGo").disabled = true; $("#mGo").textContent = "Conectando con el pago…"; err("");
@@ -700,14 +794,45 @@ $("#mGo").onclick = async () => {
     const r = await fetch(`${SUPABASE_URL}/functions/v1/create-donation`, { method: "POST",
       headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
       body: JSON.stringify({ provider, name, email, phone: $("#mPhone").value.trim(), area: $("#mArea").value,
-        amount_usd: per, months: n, anonymous: $("#mAnon").checked, dedication, message: msg }) });
+        amount_usd: per, months: n, currency: st.cur, ambassador: $("#mAmb").value, anonymous: $("#mAnon").checked, dedication, message: msg }) });
     const b = await r.json().catch(()=>({}));
+    if (r.ok && b.transfer){ $("#mGo").disabled = false; upd(); return showTransfer(b); }
     if (!r.ok || !b.url) throw new Error(b.error || "No pudimos iniciar el pago.");
     location.href = b.url;
   } catch (e) {
     err(e.message || "No pudimos iniciar el pago. Probá de nuevo.");
     $("#mGo").disabled = false; upd();
   }
+};
+
+/* ---------- transferencia ---------- */
+let transferId = "";
+function showTransfer(b){
+  const t = b.transfer; transferId = b.id;
+  $("#tAmount").textContent = t.currency === "ARS" ? `$ ${nf.format(t.amount)}` : usd(t.amount);
+  $("#bank").innerHTML = [["Titular", t.holder], ["Banco", t.bank], ["Alias", t.alias, 1], ["CBU", t.cbu, 1]].filter(x => x[1])
+    .map(([k, v, c]) => `<div><span>${k}</span><b>${esc(v)}</b>${c ? `<button type="button" data-copy="${esc(v)}">Copiar</button>` : ""}</div>`).join("");
+  $$("#bank [data-copy]").forEach(x => x.onclick = () => navigator.clipboard?.writeText(x.dataset.copy).then(() => { x.textContent = "¡Copiado!"; setTimeout(() => x.textContent = "Copiar", 1500); }));
+  $("#tFile").value = ""; $("#tErr").textContent = "";
+  $("#modal").classList.remove("on"); $("#transfer").classList.add("on");
+}
+$("#transfer").onclick = null;   // no se cierra tocando afuera: el donante perdería los datos de la cuenta
+$("#tGo").onclick = async () => {
+  const f = $("#tFile").files[0], err = t => { $("#tErr").textContent = t; };
+  if (!f) return err("Elegí el archivo del comprobante.");
+  if (f.size > 5 * 1024 * 1024) return err("El comprobante debe pesar menos de 5 MB.");
+  err(""); $("#tGo").disabled = true; $("#tGo").textContent = "Enviando…";
+  try {
+    const fd = new FormData(); fd.append("id", transferId); fd.append("file", f);
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/transfer-receipt`, { method: "POST", headers: { apikey: SUPABASE_KEY }, body: fd });
+    const b = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(b.error);
+    $("#transfer").classList.remove("on");
+    $("#rTitle").textContent = "¡Gracias por tu donación!";
+    $("#rText").textContent = "Recibimos tu comprobante. Cuando confirmemos la transferencia, tu donación va a aparecer en la lista, duplicada.";
+    $("#result").classList.add("on");
+  } catch (e) { err(e instanceof TypeError || !e.message ? "No pudimos subir el comprobante. Probá de nuevo." : e.message); }
+  $("#tGo").disabled = false; $("#tGo").textContent = "Enviar comprobante";
 };
 
 /* ---------- vuelta desde Mercado Pago / PayPal ---------- */
@@ -725,13 +850,12 @@ $("#mGo").onclick = async () => {
   const [t, x] = msgs[s] || msgs.error;
   $("#rTitle").textContent = t; $("#rText").textContent = x;
   $("#result").classList.add("on");
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", location.pathname + (REF ? `?ref=${encodeURIComponent(REF)}` : ""));
   setTimeout(load, 4000);
 })();
 
 /* ---------- compartir ---------- */
-$("#contact").textContent = CONTACT;
-const url = location.origin + location.pathname, txt = "Sumate a Binián Atid: cada donación se duplica x2 — Comunidad Israelita de Santa Fe";
+const url = location.origin + location.pathname + (REF ? `?ref=${encodeURIComponent(REF)}` : ""), txt = "Sumate a Binián Atid: cada donación se duplica x2 — Comunidad Israelita de Santa Fe";
 $("#shWa").href = `https://wa.me/?text=${encodeURIComponent(txt+" "+url)}`;
 $("#shFb").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
 $("#shMail").href = `mailto:?subject=${encodeURIComponent("Binián Atid · x2")}&body=${encodeURIComponent(txt+"\n"+url)}`;

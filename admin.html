@@ -46,6 +46,14 @@
   .small{font-size:12px;color:var(--muted)}
   .count{margin:10px 2px;color:var(--muted)}
   .hidden{display:none}
+  .views{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+  .views button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+  .views button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .mini{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;margin:5px 4px 0 0}
+  .mini.ok{color:var(--ok)} .mini.no{color:var(--err)}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
+  .form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+  .block{margin:16px 0} .block h2{font-size:20px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -71,6 +79,28 @@
   </section>
 
   <section id="panel" class="hidden">
+    <div class="views" id="views">
+      <button class="on" data-v="don">Donaciones</button><button data-v="amb">Embajadores</button><button data-v="cfg">Configuración</button>
+    </div>
+    <div id="v-amb" class="hidden">
+      <form class="card block" id="ambForm"><h2>Nuevo embajador</h2><div class="form">
+        <label>Nombre y apellido<input id="aName" required maxlength="120"></label>
+        <label>Meta en USD (sin duplicar)<input id="aGoal" type="number" min="1" value="500" required></label>
+        <label>Mensaje (opcional)<input id="aMsg" maxlength="300"></label>
+        <button class="btn">Agregar</button></div><div class="msg" id="ambMsg"></div></form>
+      <div class="tablebox" style="margin-bottom:40px"><table style="min-width:700px"><thead><tr><th>Embajador</th><th class="num">Donó su red (USD)</th><th class="num">Meta (USD)</th><th class="num">Donantes</th><th>Link</th><th></th></tr></thead><tbody id="ambRows"></tbody></table></div>
+    </div>
+    <div id="v-cfg" class="hidden">
+      <form class="card block" id="cfgForm"><h2>Campaña</h2><div class="form">
+        <label>Pesos por dólar<input id="cArs" type="number" min="1" step="0.01" required></label>
+        <label>Último día de campaña<input id="cEnd" type="date" required></label>
+        <label>Contacto (pie de página)<input id="cContact" maxlength="200" placeholder="Nombre · teléfono · email"></label></div>
+        <h2 style="margin-top:24px">Cuenta en pesos</h2><div class="form" data-bank="ARS"></div>
+        <h2 style="margin-top:24px">Cuenta en dólares</h2><div class="form" data-bank="USD"></div>
+        <p class="small">La transferencia aparece en la página cuando cargás el titular y un alias o CBU. Estos datos los ve cualquier donante.</p>
+        <button class="btn">Guardar</button><div class="msg" id="cfgMsg"></div></form>
+    </div>
+    <div id="v-don">
     <div class="kpis">
       <div class="card kpi"><div class="l">Donaciones aprobadas</div><div class="v" id="kCount">–</div></div>
       <div class="card kpi"><div class="l">Comprometido (USD)</div><div class="v" id="kGiven">–</div></div>
@@ -91,7 +121,8 @@
         <option value="">Todos los medios</option>
         <option value="mercadopago">Mercado Pago</option>
         <option value="paypal">PayPal</option>
-        <option value="offline">Efectivo / transferencia</option>
+        <option value="transfer">Transferencia</option>
+          <option value="offline">Efectivo / carga manual</option>
       </select>
       <select id="fArea"><option value="">Todas las áreas</option></select>
       <select id="fType">
@@ -116,6 +147,7 @@
       </table>
     </div>
     <p class="small" style="margin:14px 2px 40px">Datos personales de donantes: uso interno de CISF, no compartir.</p>
+    </div>
   </section>
 </main>
 
@@ -128,10 +160,10 @@ const show = id => ["login","denied","panel"].forEach(x => $("#"+x).classList.to
 const usd = n => "US$ " + Number(n || 0).toLocaleString("es-AR", {maximumFractionDigits: 0});
 const ars = n => n ? "$ " + Number(n).toLocaleString("es-AR", {maximumFractionDigits: 0}) : "";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-const PROV = {mercadopago: "Mercado Pago", paypal: "PayPal", offline: "Efectivo / transf."};
+const PROV = {mercadopago: "Mercado Pago", paypal: "PayPal", transfer: "Transferencia", offline: "Efectivo / manual"};
 const STAT = {approved: "Aprobada", pending: "Pendiente", cancelled: "Cancelada", refunded: "Reintegrada"};
 
-let all = [], settings = null, sortKey = "date", sortDir = -1;
+let ambs = [], all = [], settings = null, sortKey = "date", sortDir = -1;
 
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -157,13 +189,15 @@ async function start(session) {
 
 async function load() {
   $("#count").textContent = "Cargando…";
-  const [d, s] = await Promise.all([
+  const [d, s, a] = await Promise.all([
     sb.from("donations").select("*").order("created_at", { ascending: false }).limit(5000),
-    sb.from("campaign_settings").select("*").eq("id", 1).maybeSingle()
+    sb.from("campaign_settings").select("*").eq("id", 1).maybeSingle(),
+    sb.from("ambassadors").select("*").order("name")
   ]);
   if (d.error) { $("#count").textContent = "Error: " + d.error.message; return; }
   all = d.data.map(r => ({ ...r, date: r.approved_at || r.created_at }));
-  settings = s.data;
+  settings = s.data; ambs = a.data || [];
+  renderAmbs(); fillCfg();
   const areas = [...new Set(all.map(r => r.area || "general"))].sort();
   const cur = $("#fArea").value;
   $("#fArea").innerHTML = '<option value="">Todas las áreas</option>' + areas.map(a => `<option>${esc(a)}</option>`).join("");
@@ -190,7 +224,7 @@ function filtered() {
     (!pv || r.provider === pv) &&
     (!ar || (r.area || "general") === ar) &&
     (!ty || (ty === "once" ? r.months === 1 : r.months > 1)) &&
-    (!q || [r.name, r.email, r.phone, r.message, r.dedication, r.provider_ref].join(" ").toLowerCase().includes(q))
+    (!q || [r.name, r.email, r.phone, r.message, r.dedication, r.provider_ref, ambName(r.ambassador)].join(" ").toLowerCase().includes(q))
   ).sort((a, b) => {
     const x = a[sortKey] ?? "", y = b[sortKey] ?? "";
     return (typeof x === "number" || !isNaN(x) && x !== "" ? Number(x) - Number(y) : String(x).localeCompare(String(y))) * sortDir;
@@ -210,12 +244,103 @@ function render() {
     <td class="num">${r.months}</td>
     <td class="num">${r.months > 1 ? `${r.payments_received}/${r.months}` : ""}</td>
     <td class="num">${ars(r.amount_ars)}</td>
-    <td>${PROV[r.provider] || esc(r.provider)}${r.provider_ref ? `<div class="small">${esc(r.provider_ref)}</div>` : ""}</td>
-    <td>${esc(r.area || "general")}</td>
+    <td>${PROV[r.provider] || esc(r.provider)}${r.provider_ref ? `<div class="small">${esc(r.provider_ref)}</div>` : ""}${r.transfer_currency ? `<div class="small">en ${r.transfer_currency === "USD" ? "dólares" : "pesos"}</div>` : ""}</td>
+    <td>${esc(r.area || "general")}${r.ambassador ? `<div class="small">vía ${esc(ambName(r.ambassador))}</div>` : ""}</td>
     <td>${r.dedication ? `<div>${esc(r.dedication)}</div>` : ""}${r.message ? `<div class="small">“${esc(r.message)}”</div>` : ""}</td>
-    <td><span class="pill s-${esc(r.status)}">${STAT[r.status] || esc(r.status)}</span></td>
+    <td><span class="pill s-${esc(r.status)}">${STAT[r.status] || esc(r.status)}</span>${r.provider === "transfer" ? review(r) : ""}</td>
   </tr>`).join("") || '<tr><td colspan="12" class="small" style="padding:24px;text-align:center">No hay donaciones con estos filtros.</td></tr>';
 }
+
+/* ---------- transferencias ---------- */
+const ambName = s => ambs.find(a => a.slug === s)?.name || s || "";
+const review = r => `<div>${r.receipt_path ? `<button class="mini" data-act="receipt" data-id="${r.id}">Ver comprobante</button>` : '<div class="small">Sin comprobante</div>'}
+  ${r.status !== "approved" ? `<button class="mini ok" data-act="approved" data-id="${r.id}">Confirmar</button>` : `<button class="mini" data-act="pending" data-id="${r.id}">Volver a pendiente</button>`}
+  ${r.status === "pending" ? `<button class="mini no" data-act="cancelled" data-id="${r.id}">Rechazar</button>` : ""}</div>`;
+$("#rows").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const r = all.find(x => x.id === b.dataset.id), act = b.dataset.act;
+  if (act === "receipt") {
+    const w = window.open("", "_blank");
+    const { data, error } = await sb.storage.from("receipts").createSignedUrl(r.receipt_path, 300);
+    if (error) { w?.close(); return alert("No se pudo abrir: " + error.message); }
+    if (w) { w.opener = null; w.location.href = data.signedUrl; } else location.href = data.signedUrl;
+    return;
+  }
+  let amount = null;
+  if (act === "approved") {
+    const v = prompt(`Monto recibido de ${r.name}, en USD${r.amount_ars ? ` (informó ${ars(r.amount_ars)} pesos)` : ""}:`, r.amount_usd);
+    if (v === null) return;
+    amount = Number(v.trim().replace(",", "."));
+    if (!(amount > 0)) return alert("Monto inválido.");
+  } else if (act === "cancelled" && !confirm(`¿Rechazar la transferencia de ${r.name}?`)) return;
+  b.disabled = true;
+  const { error } = await sb.rpc("admin_review_transfer", { p_id: r.id, p_status: act, p_amount_usd: amount });
+  if (error) alert("No se pudo guardar: " + error.message);
+  load();
+});
+
+/* ---------- vistas ---------- */
+$("#views").addEventListener("click", e => {
+  const v = e.target.dataset.v; if (!v) return;
+  document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b === e.target));
+  ["don","amb","cfg"].forEach(x => $("#v-" + x).classList.toggle("hidden", x !== v));
+});
+const say = (id, error, ok) => { const m = $(id); m.className = "msg " + (error ? "err" : "ok"); m.textContent = error ? "No se pudo guardar: " + error.message : ok; };
+
+/* ---------- embajadores ---------- */
+const ambLink = s => new URL("./?ref=" + encodeURIComponent(s), location.href).href;
+function renderAmbs() {
+  $("#ambRows").innerHTML = ambs.map(a => {
+    const ds = all.filter(r => r.ambassador === a.slug && r.status === "approved");
+    return `<tr><td><strong>${esc(a.name)}</strong>${a.active ? "" : ' <span class="pill s-cancelled">Oculto</span>'}<div class="small">${esc(a.message)}</div></td>
+      <td class="num">${usd(ds.reduce((t, r) => t + Number(r.total_usd), 0))}</td><td class="num">${usd(a.goal_usd)}</td><td class="num">${ds.length}</td>
+      <td><a href="${esc(ambLink(a.slug))}" target="_blank" rel="noopener">${esc(a.slug)}</a><br><button class="mini" data-copy="${esc(a.slug)}">Copiar link</button></td>
+      <td><button class="mini" data-toggle="${esc(a.slug)}">${a.active ? "Ocultar" : "Mostrar"}</button></td></tr>`;
+  }).join("") || '<tr><td colspan="6" class="small" style="padding:24px;text-align:center">Todavía no hay embajadores.</td></tr>';
+}
+$("#ambRows").addEventListener("click", async e => {
+  const { copy, toggle } = e.target.dataset;
+  if (copy) { await navigator.clipboard.writeText(ambLink(copy)); e.target.textContent = "¡Copiado!"; }
+  if (toggle) {
+    const { error } = await sb.from("ambassadors").update({ active: !ambs.find(a => a.slug === toggle).active }).eq("slug", toggle);
+    if (error) alert("No se pudo guardar: " + error.message);
+    load();
+  }
+});
+$("#ambForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("#aName").value.trim();
+  const base = name.toLowerCase().normalize("NFD").replace(/[^a-z0-9 -]/g, "").trim().replace(/[ -]+/g, "-").slice(0, 70).replace(/^-|-$/g, "");
+  if (!base) return say("#ambMsg", { message: "escribí un nombre con letras latinas." });
+  let slug = base; for (let i = 2; ambs.some(a => a.slug === slug); i++) slug = `${base}-${i}`;
+  const { error } = await sb.from("ambassadors").insert({ slug, name, goal_usd: Number($("#aGoal").value), message: $("#aMsg").value.trim() || null });
+  say("#ambMsg", error, `Listo. Link de ${name}: ${ambLink(slug)}`);
+  if (!error) { $("#aName").value = $("#aMsg").value = ""; load(); }
+});
+
+/* ---------- configuración ---------- */
+const BANK = [["holder", "Titular"], ["bank", "Banco"], ["alias", "Alias"], ["cbu", "CBU"]];
+document.querySelectorAll("[data-bank]").forEach(d => d.innerHTML = BANK.map(([k, l]) => `<label>${l}<input data-k="${k}" maxlength="120"></label>`).join(""));
+function fillCfg() {
+  if (!settings || $("#cfgForm").contains(document.activeElement)) return;
+  $("#cArs").value = settings.ars_per_usd; $("#cContact").value = settings.contact || "";
+  $("#cEnd").value = new Date(settings.ends_at).toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
+  document.querySelectorAll("[data-bank] input").forEach(i => i.value = settings.bank_accounts?.[i.closest("[data-bank]").dataset.bank]?.[i.dataset.k] || "");
+}
+$("#cfgForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const banks = {};
+  for (const d of document.querySelectorAll("[data-bank]")) {
+    const a = Object.fromEntries([...d.querySelectorAll("input")].map(i => [i.dataset.k, i.value.trim()]));
+    if (a.cbu) a.cbu = a.cbu.replace(/[\s-]/g, "");
+    if (a.cbu && !/^\d{22}$/.test(a.cbu)) return say("#cfgMsg", { message: "el CBU debe tener 22 números." });
+    if (Object.values(a).some(Boolean)) banks[d.dataset.bank] = a;
+  }
+  const { data, error } = await sb.from("campaign_settings").update({ ars_per_usd: Number($("#cArs").value), contact: $("#cContact").value.trim() || null,
+    ends_at: $("#cEnd").value + "T23:59:00-03:00", bank_accounts: banks, updated_at: new Date().toISOString() }).eq("id", 1).select().maybeSingle();
+  if (data) settings = data;
+  say("#cfgMsg", error, "Guardado. La página ya usa estos datos.");
+});
 
 ["#q","#fStatus","#fProvider","#fArea","#fType"].forEach(s => $(s).addEventListener("input", render));
 $("#reload").addEventListener("click", load);

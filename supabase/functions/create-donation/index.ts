@@ -1,13 +1,29 @@
-// Crea una donación pendiente y devuelve la URL de pago (Mercado Pago o PayPal).
+// Crea una donación pendiente y devuelve la URL de pago (Mercado Pago o PayPal)
+// o los datos bancarios (transferencia, que después confirma un admin).
+// GET: informa qué medios están configurados, para mostrar solo esos en la página.
 // Pago único o mensual por N meses (como en Charidy: el compromiso total cuenta en el termómetro).
-import { cors, db, fnBase, json, mp, paypal, settings, withParams } from "../_shared/common.ts";
+import { bankReady, cors, db, fnBase, json, mp, paypal, settings, withParams } from "../_shared/common.ts";
 
 const AREAS = ["agudas", "bialik"];
 const BRAND = "Binián Atid · Comunidad Israelita de Santa Fe";
+const PROVIDERS = ["mercadopago", "paypal", "transfer"];
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "GET") {
+    try {
+      const s = await settings();
+      return json({
+        mercadopago: !!Deno.env.get("MP_ACCESS_TOKEN"),
+        paypal: !!(Deno.env.get("PAYPAL_CLIENT_ID") && Deno.env.get("PAYPAL_SECRET")),
+        transfer: ["ARS", "USD"].filter((c) => bankReady(s.bank_accounts?.[c])),
+      });
+    } catch (e) {
+      console.error(e);
+      return json({ error: "No disponible" }, 500);
+    }
+  }
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
 
   try {
@@ -15,9 +31,10 @@ Deno.serve(async (req) => {
     const name = clean(b.name, 120), email = clean(b.email, 160), phone = clean(b.phone, 40);
     const message = clean(b.message, 500), dedication = clean(b.dedication, 200);
     const area = AREAS.includes(b.area) ? b.area : null;
-    const provider = b.provider === "paypal" ? "paypal" : b.provider === "mercadopago" ? "mercadopago" : null;
+    const provider = PROVIDERS.includes(b.provider) ? b.provider as string : null;
     const amount = Math.round(Number(b.amount_usd) * 100) / 100;
     const months = Math.trunc(Number(b.months) || 1);
+    const currency = b.currency === "USD" ? "USD" : "ARS";
 
     if (!provider) return json({ error: "Elegí un medio de pago." }, 400);
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Completá nombre y un email válido." }, 400);
@@ -27,17 +44,37 @@ Deno.serve(async (req) => {
     const s = await settings();
     if (new Date(s.ends_at).getTime() < Date.now()) return json({ error: "La campaña ya finalizó." }, 400);
 
+    const account = s.bank_accounts?.[currency];
+    if (provider === "transfer") {
+      if (months !== 1) return json({ error: "La transferencia es solo para pagos únicos." }, 400);
+      if (!bankReady(account)) return json({ error: "La transferencia no está disponible en esa moneda." }, 400);
+    }
+
+    let ambassador: string | null = null;
+    if (clean(b.ambassador, 80)) {
+      const { data: a } = await db().from("ambassadors").select("slug")
+        .eq("slug", clean(b.ambassador, 80)).eq("active", true).maybeSingle();
+      ambassador = a?.slug ?? null;
+    }
+
     const amountArs = Math.round(amount * Number(s.ars_per_usd));
     const { data: d, error } = await db().from("donations").insert({
       provider, name, email, phone: phone || null, anonymous: !!b.anonymous, message: message || null,
-      dedication: dedication || null, area, amount_usd: amount, months,
-      amount_ars: provider === "mercadopago" ? amountArs : null,
+      dedication: dedication || null, area, amount_usd: amount, months, ambassador,
+      transfer_currency: provider === "transfer" ? currency : null,
+      amount_ars: provider === "mercadopago" || (provider === "transfer" && currency === "ARS") ? amountArs : null,
     }).select("id").single();
     if (error) throw error;
 
-    const ok = withParams(s.site_url, { donacion: "ok", id: d.id });
-    const fail = withParams(s.site_url, { donacion: "error" });
-    const pend = withParams(s.site_url, { donacion: "pendiente", id: d.id });
+    if (provider === "transfer") {
+      return json({ id: d.id, transfer: { currency, amount: currency === "ARS" ? amountArs : amount,
+        holder: account.holder, bank: account.bank, alias: account.alias, cbu: account.cbu } });
+    }
+
+    const site = ambassador ? withParams(s.site_url, { ref: ambassador }) : s.site_url;
+    const ok = withParams(site, { donacion: "ok", id: d.id });
+    const fail = withParams(site, { donacion: "error" });
+    const pend = withParams(site, { donacion: "pendiente", id: d.id });
     const title = months > 1 ? `Donación mensual Binián Atid (${months} meses)` : "Donación Binián Atid";
     let url = "", ref = "";
 
@@ -78,7 +115,7 @@ Deno.serve(async (req) => {
       }
     } else {
       const ret = `${fnBase()}/paypal-return?d=${d.id}`;
-      const cancel = withParams(s.site_url, { donacion: "cancelada" });
+      const cancel = withParams(site, { donacion: "cancelada" });
       if (months === 1) {
         const order = await paypal("/v2/checkout/orders", {
           method: "POST",

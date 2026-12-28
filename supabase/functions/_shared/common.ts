@@ -16,12 +16,15 @@ export const db = () =>
 
 export const fnBase = () => `${Deno.env.get("SUPABASE_URL")}/functions/v1`;
 
+export type BankAccount = { holder?: string; bank?: string; alias?: string; cbu?: string };
+export const bankReady = (a?: BankAccount) => !!(a && a.holder && (a.alias || a.cbu));
+
 export async function settings() {
   const { data, error } = await db().from("campaign_settings").select("*").eq("id", 1).single();
   if (error) throw error;
   return data as {
     goal_usd: number; match_multiplier: number; ars_per_usd: number; ends_at: string;
-    site_url: string; paypal_product_id: string | null;
+    site_url: string; paypal_product_id: string | null; bank_accounts: Record<string, BankAccount>;
   };
 }
 
