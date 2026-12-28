@@ -548,10 +548,11 @@ const AREAS = [
     includes: ["Nuevas computadoras", "Kits de robótica", "Reformas edilicias"],
     gallery: [["img/tec-robotica.jpg","Robótica y programación en el aula"],["img/tec-clase.jpg","Tecnología en cada clase"],["img/tec-kits.jpg","Equipos, placas y kits de robótica en uso"],["img/comunidad-06.jpg","Tecnología en el aula"]],
     options: [["Kit de robótica",36],["Una computadora",875]] },
-  { id: "museo", name: "Renovación del Museo de la Memoria", short: "Museo de la Memoria", kicker: "Memoria", img: "img/comunidad-10.jpg",
+  { id: "museo", name: "Renovación del Museo de la Memoria", short: "Museo de la Memoria", kicker: "Memoria", img: "img/museo-entrada.jpg",
     tagline: "Una nueva muestra permanente para un museo que en 2025 recibió más de 1.400 visitantes, entre ellos casi 500 alumnos de escuelas.",
     includes: ["Nueva muestra permanente", "Más de 1.400 visitantes en 2025", "Casi 500 alumnos de escuelas"],
-    gallery: [["img/comunidad-10.jpg","Un rollo de la Torá en exhibición"],["img/museo-render.jpg","Así imaginamos el museo renovado"],["img/museo-objetos.jpg","Así imaginamos la nueva muestra"]] },
+    gallery: [["img/museo-entrada.jpg","La entrada del nuevo museo"],["img/museo-sala.jpg","Nuevo museo: la sala principal"],["img/museo-jupa.jpg","Nuevo museo: la jupá y los objetos de la tradición"],["img/museo-historias.jpg","Nuevo museo: el mapa y las historias de familias"],["img/museo-memoria.jpg","Nuevo museo: documentos, fotos y objetos"],["img/museo-recorrido.jpg","Nuevo museo: vista general del recorrido"]],
+    galleryNote: "Así va a quedar el museo. Son imágenes del proyecto: los textos y objetos pueden cambiar." },
 ];
 
 /* ---------- helpers ---------- */
@@ -651,7 +652,7 @@ function openDetail(id){
     <div class="detail-grid">
       <div class="card"><div class="eyebrow">${esc(a.kicker)}</div><h2>${esc(a.name)}</h2>
         <p style="color:var(--muted);margin:0">${esc(a.tagline)}</p>
-        <div class="gallery">${a.gallery.map(([src,cap])=>`<figure><img src="${src}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div></div>
+        <div class="gallery">${a.gallery.map(([src,cap])=>`<figure><img src="${src}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>${a.galleryNote?`<p style="color:var(--muted);font-size:13px;margin:12px 0 0">${esc(a.galleryNote)}</p>`:""}</div>
       <div class="card">
         <div class="invest"><div class="eyebrow">Recaudado para este proyecto</div><b>${usd(C.by_area?.[a.id]||0)}</b>
           <small>en esta campaña, con el matching x${M()}</small></div>
