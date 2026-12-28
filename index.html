@@ -82,10 +82,19 @@
   /* Quick amounts (estilo Charidy) */
   .quick{margin-top:22px}
   .quick h3{margin:0 0 10px;color:var(--navy);font-size:20px}
-  .quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-  .qa{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px;text-align:left;cursor:pointer;font:inherit;transition:.15s}
+  .quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+  .qa img{width:64px;height:64px;border-radius:12px;flex:none}
+  .qa .qb{display:block;min-width:0}
+  .strip{display:flex;gap:10px;overflow-x:auto;margin-top:28px;padding-bottom:8px;scroll-snap-type:x proximity}
+  .strip img{height:260px;width:auto;border-radius:12px;flex:none;cursor:zoom-in;scroll-snap-align:start}
+  .qa .qt{display:block;font-family:"Playfair Display",serif;font-weight:700;font-size:20px;color:var(--navy)}
+  .qa strong{display:block;font-size:14px;margin-top:8px;color:var(--text)}
+  .qa .qd{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+  .quick-grid .other{grid-column:1/-1;text-align:center}
+  .qa{color:var(--text);display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px;text-align:left;cursor:pointer;font:inherit;transition:.15s}
   .qa:hover{border-color:var(--gold);background:var(--gold-soft)}
-  .qa b{display:block;font-size:20px;color:var(--navy)}
+  .qa.other{display:block}
+  .qa b{display:block;font-size:24px;color:var(--navy)}
   .qa small{color:var(--gold-2);font-weight:600}
 
   .tabs{display:flex;gap:4px;margin:40px 0 0;border-bottom:2px solid var(--line);overflow-x:auto}
@@ -184,6 +193,7 @@
   .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .amounts button{padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer;color:var(--navy);line-height:1.2}
   .amounts button b{display:block;font-size:17px}
+  .amounts button span{display:block;font-size:12px;color:var(--text);margin:3px 0}
   .amounts button small{font-size:11px;color:var(--gold-2);font-weight:600}
   .amounts button.on{border-color:var(--gold);background:var(--gold-soft)}
   .amt-in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px;background:#fff}
@@ -317,6 +327,8 @@
       <h3>Elegí tu aporte</h3>
       <div class="quick-grid" id="quick"></div>
     </div>
+
+    <div class="strip" id="strip" aria-label="Fotos de la comunidad"></div>
 
     <nav class="tabs" role="tablist">
       <button class="on" data-tab="donors">Donantes <span class="count" id="tabDonors">0</span></button>
@@ -487,8 +499,21 @@
    ===================================================================== */
 const SUPABASE_URL = "https://mwgcihrwmezqhcnhmimc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_P9TrYnD7lZDZDL7sdcTW4A_7x26vGdV";   // clave pública (es segura en el navegador)
-const PRESETS = [36, 72, 180, 360, 500, 1000];
-const MONTHLY_PRESETS = [18, 36, 50, 100, 180, 360];   // montos sugeridos por mes
+/* Montos sugeridos: los mismos valores y textos que la campaña en Charidy. */
+const LEVELS = [
+  { amount: 40, title: "Reshet: bolsones", sub: "Un bolsón de alimentos para una familia", img: "img/nivel-bolsones.png",
+    text: "Tu aporte cubre un bolsón mensual con alimentos, productos de higiene y limpieza para una familia que lo necesita." },
+  { amount: 100, title: "Adultos mayores", sub: "Talleres y encuentros de Shoresh para nuestros mayores", img: "img/nivel-mayores.png",
+    text: "Acompañás las actividades de Shoresh: gimnasia, estimulación cognitiva, talleres, salidas culturales y encuentros semanales para más de 240 personas de 60+." },
+  { amount: 150, title: "Vida judía", sub: "Shabat, festividades y estudio para toda la comunidad", img: "img/nivel-vida-judia.png",
+    text: "Sostiene cenas y kits de Shabat, la celebración de las festividades, música en el servicio y espacios de estudio para chicos, jóvenes y adultos." },
+  { amount: 200, title: "Renovación del museo", sub: "Una nueva muestra para el Museo de la Memoria", img: "img/nivel-museo.png", area: "agudas",
+    text: "Ayudás a renovar la muestra permanente del Museo de la Memoria, que en 2025 recibió más de 1.400 visitantes, entre ellos casi 500 alumnos de escuelas." },
+  { amount: 250, title: "Becas escolares", sub: "Que ningún chico quede afuera de la educación judía", img: "img/nivel-becas.png", area: "bialik",
+    text: "Tu aporte ayuda a sostener las becas de la Escuela Bialik para que ningún chico quede afuera de la educación judía por motivos económicos." },
+  { amount: 300, title: "Escuela Bialik", sub: "Educación judía de calidad para las próximas generaciones", img: "img/nivel-bialik.png", area: "bialik",
+    text: "Acompañás a la Escuela Bialik en su tarea de dar a nuestros chicos una educación judía de calidad, con identidad, valores y vínculo con Israel." },
+];
 const MONTH_OPTIONS = [3, 6, 10, 12, 18, 24];
 
 /* Valores por defecto mientras carga (y si no hay conexión). */
@@ -577,9 +602,11 @@ setInterval(tick, 1000);
 
 /* ---------- quick amounts ---------- */
 function renderQuick(){
-  $("#quick").innerHTML = PRESETS.map(a => `<button class="qa" data-q="${a}"><b>${usd(a)}</b><small>= ${usd(a*M())} con x${M()}</small></button>`).join("")
-    + `<button class="qa" data-q=""><b>Otro monto</b><small>vos elegís</small></button>`;
-  $$("#quick .qa").forEach(b => b.onclick = () => openModal({ amount: +b.dataset.q || null }));
+  $("#quick").innerHTML = LEVELS.map((l, i) => `<button class="qa" data-l="${i}"><img src="${l.img}" alt="" loading="lazy">
+      <span class="qb"><span class="qt">${esc(l.title)}</span><b>${usd(l.amount)}</b><small>= ${usd(l.amount*M())} con x${M()}</small>
+      <strong>${esc(l.sub)}</strong><span class="qd">${esc(l.text)}</span></span></button>`).join("")
+    + `<button class="qa other"><span class="qb"><span class="qt">Otro monto</span><strong>Vos elegís cuánto y a qué destinarlo</strong></span></button>`;
+  $$("#quick .qa").forEach(b => b.onclick = () => { const l = LEVELS[b.dataset.l]; openModal(l ? { amount: l.amount, area: l.area, title: l.title } : {}); });
 }
 
 /* ---------- tabs ---------- */
@@ -671,7 +698,12 @@ function renderAmbs(){
 const ambName = s => AMBS.find(a => a.slug === s)?.name;
 
 /* ---------- photos & lightbox ---------- */
-const allPhotos = AREAS.flatMap(a => a.gallery).filter((v,i,arr)=>arr.findIndex(x=>x[0]===v[0])===i);
+const COMMUNITY = ["Amasando en comunidad","Compartiendo la mesa","Sucot en la escuela","Alumnas de Bialik con un rollo de la Torá","Un mural con Argentina e Israel","Tecnología en el aula",
+  "Manos en la masa","Una visita, un gesto","Encuentro de adultos mayores","Un rollo de la Torá en exhibición","Con la bandera de Israel","Actividad en el salón"]
+  .map((c, i) => [`img/comunidad-${String(i + 1).padStart(2, "0")}.jpg`, c]);
+$("#strip").innerHTML = COMMUNITY.map(([src, cap]) => `<img src="${src}" alt="${esc(cap)}" title="${esc(cap)}" loading="lazy">`).join("");
+$$("#strip img").forEach(i => i.onclick = () => lightbox(i.src));
+const allPhotos = [...COMMUNITY, ...AREAS.flatMap(a => a.gallery)].filter((v,i,arr)=>arr.findIndex(x=>x[0]===v[0])===i);
 $("#photos").innerHTML = allPhotos.map(([src,cap])=>`<img src="${src}" alt="${esc(cap)}" title="${esc(cap)}" loading="lazy">`).join("");
 $$("#photos img").forEach(i => i.onclick = () => lightbox(i.src));
 function lightbox(src){ $("#lb img").src = src; $("#lb").classList.add("on"); }
@@ -710,9 +742,8 @@ $("#monthChips").innerHTML = MONTH_OPTIONS.map(m=>`<button data-m="${m}">${m}</b
 
 function renderPresets(){
   const per = st.freq === "monthly" && !st.split;
-  const list = per ? MONTHLY_PRESETS : PRESETS;
-  $("#amounts").innerHTML = list.map(a=>`<button data-a="${a}"><b>${usd(a)}</b><small>vale ${usd(a*M()*(per?st.months:1))}</small></button>`).join("");
-  $$("#amounts button").forEach(b => b.onclick = () => { $("#mAmount").value = b.dataset.a; upd(); });
+  $("#amounts").innerHTML = LEVELS.map((l, i)=>`<button data-l="${i}"><b>${usd(l.amount)}</b><span>${esc(l.title)}</span><small>vale ${usd(l.amount*M()*(per?st.months:1))}</small></button>`).join("");
+  $$("#amounts button").forEach(b => b.onclick = () => { const l = LEVELS[b.dataset.l]; $("#mAmount").value = l.amount; $("#mArea").value = l.area || ""; setTitle(l.title); upd(); });
 }
 /* ---------- medios de pago disponibles ---------- */
 const prov = () => document.querySelector('input[name="prov"]:checked')?.value;
@@ -743,7 +774,7 @@ function upd(){
   const n = monthly ? st.months : 1;
   const per = monthly && st.split ? Math.round(v / n * 100) / 100 : v;
   const total = Math.round(per * n * 100) / 100;
-  $$("#amounts button").forEach(b=>b.classList.toggle("on", +b.dataset.a === v));
+  $$("#amounts button").forEach(b=>{ const l = LEVELS[b.dataset.l]; b.classList.toggle("on", l.amount === v && l.title === st.title); });
   $$("#monthChips button").forEach(b=>b.classList.toggle("on", +b.dataset.m === st.months));
   $("#monthsBox").style.display = monthly ? "" : "none";
   $("#splitBox").style.display = monthly ? "" : "none";
@@ -762,12 +793,15 @@ $("#mSplit").onchange = e => { st.split = e.target.checked; renderPresets(); upd
 $("#mAmount").oninput = upd;
 $("#mDed").onchange = () => $("#dedic").classList.toggle("on", $("#mDed").checked);
 
-function openModal({ amount = null, area = "", title = "" } = {}){
+function setTitle(title){
   st.title = title;
-  renderPresets();
-  $("#mAmount").value = amount || PRESETS[2];
-  $("#mArea").value = area || "";
   $("#mSub").innerHTML = title ? `${esc(title)} · se duplica <b>x${M()}</b>` : `Tu donación se duplica <b>x${M()}</b>`;
+}
+function openModal({ amount = null, area = "", title = "" } = {}){
+  setTitle(title);
+  renderPresets();
+  $("#mAmount").value = amount || "";
+  $("#mArea").value = area || "";
   $("#mErr").textContent = "";
   upd();
   $("#modal").classList.add("on");

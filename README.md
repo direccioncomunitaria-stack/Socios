@@ -29,7 +29,10 @@ Página de donaciones estilo Charidy para la campaña **Binián Atid** (בניי
    - `PAYPAL_ENV`: `live` (o `sandbox` para probar).
 2. **Webhook de Mercado Pago** → Tus integraciones › Webhooks: URL
    `https://mwgcihrwmezqhcnhmimc.supabase.co/functions/v1/mp-webhook`, eventos *Pagos* y *Planes y suscripciones*.
-3. **GitHub Pages** → Settings › Pages › Source: *GitHub Actions*. Al hacer merge a `main`, la página se publica en
+3. **Ingreso al panel** → Supabase › Authentication › URL Configuration: *Site URL*
+   `https://direccioncomunitaria-stack.github.io/Socios/admin.html`, y agregar esa misma dirección en *Redirect URLs*.
+   Sin esto, el enlace que llega por mail lleva a `localhost`. La primera vez se entra con el enlace; adentro, *Cambiar contraseña*.
+4. **GitHub Pages** → Settings › Pages › Source: *GitHub Actions*. Al hacer merge a `main`, la página se publica en
    `https://direccioncomunitaria-stack.github.io/Socios/` (si cambia la URL, actualizar `site_url` en `campaign_settings`).
 
 ## Administrar la campaña (`admin.html`)

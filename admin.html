@@ -59,19 +59,29 @@
 <body>
 <header><div class="wrap">
   <div class="brand"><img src="img/logo.png" alt="">Panel de donaciones</div>
-  <div id="who" class="hidden"><span id="whoEmail" class="small" style="color:#cbd5e1;margin-right:10px"></span><button class="btn ghost" id="logout">Salir</button></div>
+  <div id="who" class="hidden"><span id="whoEmail" class="small" style="color:#cbd5e1;margin-right:10px"></span><button class="btn ghost" id="chPass">Cambiar contraseña</button> <button class="btn ghost" id="logout">Salir</button></div>
 </div></header>
 
 <main class="wrap">
   <section id="login" class="card hidden">
     <h2>Ingresar</h2>
-    <p>Escribí tu mail. Te llega un enlace para entrar (sin contraseña).</p>
+    <p>Usuario: tu mail. Si es la primera vez o te olvidaste la contraseña, pedí el enlace por mail y, ya adentro, creala con “Cambiar contraseña”.</p>
     <form id="loginForm">
       <input type="email" id="email" required placeholder="tu@mail.com" autocomplete="email">
-      <button class="btn" id="sendBtn" type="submit">Enviarme el enlace</button>
+      <input type="password" id="pass" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
+      <button class="btn" id="passBtn" type="submit">Entrar</button>
+      <button class="btn" id="sendBtn" type="button" style="background:#fff;border:1px solid var(--line)">Enviarme un enlace por mail</button>
     </form>
     <div id="loginMsg" class="msg"></div>
   </section>
+
+  <dialog id="passDlg" class="card" style="max-width:380px;width:92%"><form id="passForm">
+    <h2>Nueva contraseña</h2>
+    <input type="email" id="passUser" autocomplete="username" hidden>
+    <input type="password" id="np1" minlength="10" required placeholder="Al menos 10 caracteres" aria-label="Nueva contraseña" autocomplete="new-password" style="width:100%;margin:14px 0 8px">
+    <input type="password" id="np2" required placeholder="Repetila" aria-label="Repetir contraseña" autocomplete="new-password" style="width:100%;margin-bottom:12px">
+    <button class="btn">Guardar</button> <button class="mini" type="button" id="passCancel">Cerrar</button>
+    <div class="msg" id="passMsg"></div></form></dialog>
 
   <section id="denied" class="card hidden" style="max-width:520px;margin:60px auto">
     <h2>Sin acceso</h2>
@@ -167,6 +177,25 @@ let ambs = [], all = [], settings = null, sortKey = "date", sortDir = -1;
 
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
+  const btn = $("#passBtn"), msg = $("#loginMsg");
+  if (!$("#pass").value) { msg.className = "msg err"; msg.textContent = "Escribí tu contraseña o pedí el enlace por mail."; return; }
+  btn.disabled = true; msg.textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#pass").value });
+  btn.disabled = false; $("#pass").value = "";
+  if (error) { msg.className = "msg err"; msg.textContent = error.code === "invalid_credentials" ? "Mail o contraseña incorrectos." : "No se pudo entrar: " + error.message; }
+});
+$("#chPass").addEventListener("click", () => { $("#passForm").reset(); $("#passMsg").textContent = ""; $("#passUser").value = $("#whoEmail").textContent; $("#passDlg").showModal(); });
+$("#passCancel").addEventListener("click", () => $("#passDlg").close());
+$("#passForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#passMsg"), bad = t => { msg.className = "msg err"; msg.textContent = t; };
+  if ($("#np1").value !== $("#np2").value) return bad("Las contraseñas no coinciden.");
+  const { error } = await sb.auth.updateUser({ password: $("#np1").value });
+  if (error) return bad("No se pudo guardar: " + error.message);
+  msg.className = "msg ok"; msg.textContent = "Listo. La próxima vez entrá con tu mail y esta contraseña.";
+});
+$("#sendBtn").addEventListener("click", async () => {
+  if (!$("#email").reportValidity()) return;
   const btn = $("#sendBtn"), msg = $("#loginMsg");
   btn.disabled = true; msg.className = "msg"; msg.textContent = "";
   const { error } = await sb.auth.signInWithOtp({
@@ -175,7 +204,7 @@ $("#loginForm").addEventListener("submit", async e => {
   });
   btn.disabled = false;
   if (error) { msg.className = "msg err"; msg.textContent = "No se pudo enviar: " + error.message; }
-  else { msg.className = "msg ok"; msg.textContent = "Listo. Revisá tu mail y abrí el enlace desde este mismo navegador."; }
+  else { msg.className = "msg ok"; msg.textContent = "Listo. Revisá tu mail (también en spam) y abrí el enlace desde este mismo navegador."; }
 });
 $("#logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
@@ -349,6 +378,9 @@ document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click
 }));
 
 sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") start(session); });
+if (/error_code=/.test(location.hash)) {
+  $("#loginMsg").className = "msg err"; $("#loginMsg").textContent = "El enlace venció o ya se usó. Pedí uno nuevo.";
+}
 sb.auth.getSession().then(({ data }) => start(data.session));
 </script>
 </body>
