@@ -172,7 +172,7 @@ const usd = n => "US$ " + Number(n || 0).toLocaleString("es-AR", {maximumFractio
 const ars = n => n ? "$ " + Number(n).toLocaleString("es-AR", {maximumFractionDigits: 0}) : "";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const PROV = {mercadopago: "Mercado Pago", paypal: "PayPal", transfer: "Transferencia", offline: "Efectivo / manual"};
-const AREA = {general: "General", becas: "Becas escolares", reshet: "Reshet – bolsones", shoresh: "Adultos mayores", "vida-judia": "Vida judía", bialik: "Escuela Bialik", museo: "Museo de la Memoria", agudas: "Agudas Ajim"};
+const AREA = {general: "General", becas: "Becas escolares", reshet: "Reshet – bolsones", shoresh: "Adultos mayores", "vida-judia": "Vida judía", bialik: "Escuela Bialik", museo: "Museo Hinenu", agudas: "Agudas Ajim"};
 const STAT = {approved: "Aprobada", pending: "Pendiente", cancelled: "Cancelada", refunded: "Reintegrada"};
 
 let ambs = [], all = [], settings = null, sortKey = "date", sortDir = -1;
