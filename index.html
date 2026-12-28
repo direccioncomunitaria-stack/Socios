@@ -137,7 +137,6 @@
   .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
   .gallery figure{margin:0}
   .gallery img{border-radius:10px;aspect-ratio:4/3;object-fit:cover;width:100%;cursor:zoom-in}
-  .gallery figcaption{font-size:12px;color:var(--muted);margin-top:4px}
   .inc{list-style:none;padding:0;margin:12px 0 0}
   .inc li{padding:8px 0 8px 22px;border-bottom:1px solid var(--line);position:relative;font-size:15px}
   .inc li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
@@ -529,7 +528,7 @@ const REF = (new URLSearchParams(location.search).get("ref") || "").toLowerCase(
 const AREAS = [
   { id: "becas", name: "Becas escolares", kicker: "Educación", img: "img/aulas-jardin.jpg",
     tagline: "Que ningún chico quede afuera de la educación judía.",
-    includes: ["Becas para la Escuela Bialik", "Para que ninguna familia tenga que resignar la escuela por motivos económicos"],
+    includes: ["Becas para la Escuela Bialik", "Para que todos los chicos tengan educación judía"],
     gallery: [["img/aulas-jardin.jpg","La hora del cuento en el Jardín"],["img/aulas-secundaria.jpg","Secundaria: aprender haciendo"],["img/comunidad-04.jpg","Alumnas de Bialik con un rollo de la Torá"],["img/tec-equipo.jpg","Aprender jugando, en equipo"]] },
   { id: "reshet", name: "Reshet – bolsones", kicker: "Asistencia a familias", img: "img/comunidad-08.jpg",
     tagline: "Más de 70 bolsones por mes con alimentos, productos de higiene y limpieza para familias que lo necesitan.",
@@ -652,7 +651,7 @@ function openDetail(id){
     <div class="detail-grid">
       <div class="card"><div class="eyebrow">${esc(a.kicker)}</div><h2>${esc(a.name)}</h2>
         <p style="color:var(--muted);margin:0">${esc(a.tagline)}</p>
-        <div class="gallery">${a.gallery.map(([src,cap])=>`<figure><img src="${src}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>${a.galleryNote?`<p style="color:var(--muted);font-size:13px;margin:12px 0 0">${esc(a.galleryNote)}</p>`:""}</div>
+        <div class="gallery">${a.gallery.map(([src,cap])=>`<figure><img src="${src}" alt="${esc(cap)}" loading="lazy"></figure>`).join("")}</div>${a.galleryNote?`<p style="color:var(--muted);font-size:13px;margin:12px 0 0">${esc(a.galleryNote)}</p>`:""}</div>
       <div class="card">
         <div class="invest"><div class="eyebrow">Recaudado para este proyecto</div><b>${usd(C.by_area?.[a.id]||0)}</b>
           <small>en esta campaña, con el matching x${M()}</small></div>
@@ -716,10 +715,10 @@ const ambName = s => AMBS.find(a => a.slug === s)?.name;
 const COMMUNITY = ["Amasando en comunidad","Compartiendo la mesa","Sucot en la escuela","Alumnas de Bialik con un rollo de la Torá","Un mural con Argentina e Israel","Tecnología en el aula",
   "Manos en la masa","Una visita, un gesto","Encuentro de adultos mayores","Un rollo de la Torá en exhibición","Con la bandera de Israel","Actividad en el salón"]
   .map((c, i) => [`img/comunidad-${String(i + 1).padStart(2, "0")}.jpg`, c]);
-$("#strip").innerHTML = COMMUNITY.map(([src, cap]) => `<img src="${src}" alt="${esc(cap)}" title="${esc(cap)}" loading="lazy">`).join("");
+$("#strip").innerHTML = COMMUNITY.map(([src, cap]) => `<img src="${src}" alt="${esc(cap)}" loading="lazy">`).join("");
 $$("#strip img").forEach(i => i.onclick = () => lightbox(i.src));
 const allPhotos = [...COMMUNITY, ...AREAS.flatMap(a => a.gallery)].filter((v,i,arr)=>arr.findIndex(x=>x[0]===v[0])===i);
-$("#photos").innerHTML = allPhotos.map(([src,cap])=>`<img src="${src}" alt="${esc(cap)}" title="${esc(cap)}" loading="lazy">`).join("");
+$("#photos").innerHTML = allPhotos.map(([src,cap])=>`<img src="${src}" alt="${esc(cap)}" loading="lazy">`).join("");
 $$("#photos img").forEach(i => i.onclick = () => lightbox(i.src));
 function lightbox(src){ $("#lb img").src = src; $("#lb").classList.add("on"); }
 $("#lb").onclick = () => $("#lb").classList.remove("on");
