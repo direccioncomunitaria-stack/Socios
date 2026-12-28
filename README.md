@@ -40,7 +40,9 @@ Página de donaciones estilo Charidy para la campaña **Binián Atid** (בניי
 - **Donaciones:** ver todas, abrir comprobantes y confirmar o rechazar transferencias. Al confirmar se puede corregir el monto
   realmente recibido; recién ahí la donación suma al contador.
 - **Embajadores:** agregar, copiar el link, ocultar.
-- **Configuración:** cotización, último día de campaña, contacto del pie y cuentas bancarias en pesos y dólares.
+- **Configuración:** cotización, primer y último día de campaña, contacto del pie y cuentas bancarias en pesos y dólares.
+
+Antes del primer día la página muestra la cuenta regresiva y no deja donar. Para probar los pagos antes, abrirla con `?prueba=1`.
 
 Desde Supabase › Table editor:
 

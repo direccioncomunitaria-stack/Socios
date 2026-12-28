@@ -517,7 +517,7 @@ const LEVELS = [
 const MONTH_OPTIONS = [3, 6, 10, 12, 18, 24];
 
 /* Valores por defecto mientras carga (y si no hay conexión). */
-let C = { goal_usd: 30000, match_multiplier: 2, ars_per_usd: 1460, ends_at: "2026-12-31T23:59:00-03:00",
+let C = { goal_usd: 30000, match_multiplier: 2, ars_per_usd: 1460, starts_at: "2027-01-04T00:00:00-03:00", ends_at: "2027-02-28T23:59:00-03:00",
           raised_usd: 0, given_usd: 0, donors: 0, by_area: {} };
 let DONORS = [], AMBS = [];
 let PAY = { mercadopago: true, paypal: true, transfer: [] };   // se actualiza con lo que esté configurado
@@ -590,9 +590,15 @@ function renderStats(){
 }
 
 /* ---------- countdown ---------- */
+const notStarted = () => !!C.starts_at && Date.now() < new Date(C.starts_at).getTime();
+/* Con ?prueba=1 en la dirección se puede donar antes del inicio, para probar los pagos. */
+const TEST = new URLSearchParams(location.search).has("prueba");
+const waiting = () => notStarted() && !TEST;
+const startDay = () => new Date(C.starts_at).toLocaleDateString("es-AR", { day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" });
 function tick(){
-  let s = Math.max(0, Math.floor((new Date(C.ends_at).getTime() - Date.now())/1000));
-  $("#cdLabel").textContent = s ? "La campaña termina en" : "La campaña finalizó";
+  const soon = notStarted();
+  let s = Math.max(0, Math.floor((new Date(soon ? C.starts_at : C.ends_at).getTime() - Date.now())/1000));
+  $("#cdLabel").textContent = soon ? "La campaña empieza en" : s ? "La campaña termina en" : "La campaña finalizó";
   $("#cdD").textContent = Math.floor(s/86400); s%=86400;
   $("#cdH").textContent = String(Math.floor(s/3600)).padStart(2,"0"); s%=3600;
   $("#cdM").textContent = String(Math.floor(s/60)).padStart(2,"0");
@@ -722,7 +728,7 @@ async function load(){
     const fresh = firstLoad ? [] : d.filter(x => !known.has(x.id));
     C = { ...C, ...c }; DONORS = d; AMBS = am;
     $("#contact").textContent = C.contact || "";
-    renderAmbs(); renderStats(); renderDonors(); renderQuick(); tick();
+    renderAmbs(); renderPay(); renderStats(); renderDonors(); renderQuick(); tick();
     if (fresh.length) toast(`<b>${esc(fresh[0].display_name)}</b> acaba de donar <b>${usd(fresh[0].matched_usd)}</b> (x${M()}) 🎉`);
   } catch (e) {
     console.warn("Sin conexión con la base de datos", e);
@@ -759,8 +765,8 @@ function renderPay(){
   $("#cur").hidden = prov() !== "transfer" || PAY.transfer.length < 2;
   $$("#cur button").forEach(b => b.classList.toggle("on", b.dataset.c === st.cur));
   const p = prov();
-  $("#mGo").disabled = !p;
-  $("#secure").textContent = !p ? (st.freq === "monthly" ? "El pago mensual todavía no está disponible. Probá con un pago único." : "Los pagos todavía no están habilitados. Volvé a intentarlo pronto.")
+  $("#mGo").disabled = !p || waiting();
+  $("#secure").textContent = waiting() ? `La campaña empieza el ${startDay()}. Desde ese día vas a poder donar.` : !p ? (st.freq === "monthly" ? "El pago mensual todavía no está disponible. Probá con un pago único." : "Los pagos todavía no están habilitados. Volvé a intentarlo pronto.")
     : p === "transfer" ? "En el próximo paso te mostramos los datos de la cuenta." : "🔒 El pago se procesa en la plataforma segura de Mercado Pago o PayPal.";
 }
 $$('input[name="prov"]').forEach(i => i.onchange = renderPay);
@@ -820,7 +826,7 @@ $("#mGo").onclick = async () => {
   if (!name) return err("Completá tu nombre.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Ingresá un email válido.");
   const provider = prov();
-  if (!provider) return;
+  if (!provider || waiting()) return;
   const dedication = $("#mDed").checked && $("#mDedName").value.trim() ? `${$("#mDedType").value} ${$("#mDedName").value.trim()}` : "";
   const msg = [st.title, $("#mMsg").value.trim()].filter(Boolean).join(" · ");
   $("#mGo").disabled = true; $("#mGo").textContent = "Conectando con el pago…"; err("");

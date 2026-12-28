@@ -103,6 +103,7 @@
     <div id="v-cfg" class="hidden">
       <form class="card block" id="cfgForm"><h2>Campaña</h2><div class="form">
         <label>Pesos por dólar<input id="cArs" type="number" min="1" step="0.01" required></label>
+        <label>Primer día de campaña<input id="cStart" type="date"></label>
         <label>Último día de campaña<input id="cEnd" type="date" required></label>
         <label>Contacto (pie de página)<input id="cContact" maxlength="200" placeholder="Nombre · teléfono · email"></label></div>
         <h2 style="margin-top:24px">Cuenta en pesos</h2><div class="form" data-bank="ARS"></div>
@@ -353,11 +354,13 @@ document.querySelectorAll("[data-bank]").forEach(d => d.innerHTML = BANK.map(([k
 function fillCfg() {
   if (!settings || $("#cfgForm").contains(document.activeElement)) return;
   $("#cArs").value = settings.ars_per_usd; $("#cContact").value = settings.contact || "";
-  $("#cEnd").value = new Date(settings.ends_at).toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
+  const day = d => d ? new Date(d).toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" }) : "";
+  $("#cStart").value = day(settings.starts_at); $("#cEnd").value = day(settings.ends_at);
   document.querySelectorAll("[data-bank] input").forEach(i => i.value = settings.bank_accounts?.[i.closest("[data-bank]").dataset.bank]?.[i.dataset.k] || "");
 }
 $("#cfgForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if ($("#cStart").value > $("#cEnd").value) return say("#cfgMsg", { message: "el primer día tiene que ser anterior al último." });
   const banks = {};
   for (const d of document.querySelectorAll("[data-bank]")) {
     const a = Object.fromEntries([...d.querySelectorAll("input")].map(i => [i.dataset.k, i.value.trim()]));
@@ -366,7 +369,7 @@ $("#cfgForm").addEventListener("submit", async e => {
     if (Object.values(a).some(Boolean)) banks[d.dataset.bank] = a;
   }
   const { data, error } = await sb.from("campaign_settings").update({ ars_per_usd: Number($("#cArs").value), contact: $("#cContact").value.trim() || null,
-    ends_at: $("#cEnd").value + "T23:59:00-03:00", bank_accounts: banks, updated_at: new Date().toISOString() }).eq("id", 1).select().maybeSingle();
+    starts_at: $("#cStart").value ? $("#cStart").value + "T00:00:00-03:00" : null, ends_at: $("#cEnd").value + "T23:59:00-03:00", bank_accounts: banks, updated_at: new Date().toISOString() }).eq("id", 1).select().maybeSingle();
   if (data) settings = data;
   say("#cfgMsg", error, "Guardado. La página ya usa estos datos.");
 });
