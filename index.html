@@ -83,7 +83,12 @@
 
   /* Quick amounts (estilo Charidy) */
   .quick{margin-top:22px}
-  .quick h3{margin:0 0 10px;color:var(--navy);font-size:20px}
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .cursw button{padding:7px 14px;font-size:14px;white-space:nowrap}
+  .qhead .cursw{background:#e9e7df}
+  .amt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 8px}
+  .amt-head .sec{margin:0}
+  .quick h3{margin:0;color:var(--navy);font-size:20px}
   .quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
   .qa img{width:64px;height:64px;border-radius:12px;flex:none}
   .qa .qb{display:block;min-width:0}
@@ -330,7 +335,7 @@
     </div>
 
     <div class="quick">
-      <h3>Elegí tu aporte</h3>
+      <div class="qhead"><h3>Elegí tu aporte</h3><div class="seg cursw" role="group" aria-label="Moneda"><button type="button" data-cur="USD">Dólares</button><button type="button" data-cur="ARS">Pesos</button></div></div>
       <div class="quick-grid" id="quick"></div>
     </div>
 
@@ -424,9 +429,9 @@
       <div class="chips" id="monthChips"></div>
     </div>
 
-    <div class="sec" id="amtLabel">Monto</div>
+    <div class="amt-head"><div class="sec" id="amtLabel">Monto</div><div class="seg cursw" role="group" aria-label="Moneda"><button type="button" data-cur="USD">Dólares</button><button type="button" data-cur="ARS">Pesos</button></div></div>
     <div class="amounts" id="amounts"></div>
-    <div class="amt-in"><span>USD</span><input id="mAmount" type="number" min="1" step="1" inputmode="decimal" aria-label="Monto en dólares"><small id="arsEq"></small></div>
+    <div class="amt-in"><span id="curSign">USD</span><input id="mAmount" type="number" min="1" step="any" inputmode="decimal" aria-label="Monto en dólares"><small id="arsEq"></small></div>
     <label class="split" id="splitBox" style="display:none"><input type="checkbox" id="mSplit"> Prefiero ingresar el total y dividirlo en cuotas</label>
 
     <div class="impact" id="impact"></div>
@@ -559,6 +564,11 @@ const nf = new Intl.NumberFormat("es-AR",{maximumFractionDigits:0});
 const nf2 = new Intl.NumberFormat("es-AR",{maximumFractionDigits:2});
 const usd = n => "USD " + (Number.isInteger(+n) ? nf : nf2).format(n);
 const ars = n => "$" + nf.format(Math.round(n * C.ars_per_usd));
+/* Moneda en la que el donante ve los montos (el contador de la campaña sigue en dólares). */
+let CUR = "USD"; try { if (localStorage.getItem("moneda") === "ARS") CUR = "ARS"; } catch {}
+const money = n => CUR === "ARS" ? ars(n) : usd(n);                                   // n en dólares
+const fmt = n => CUR === "ARS" ? "$" + nf.format(Math.round(n)) : usd(n);             // n en la moneda elegida
+const toCur = n => CUR === "ARS" ? Math.round(n * C.ars_per_usd) : n;
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const M = () => +C.match_multiplier || 1;
 const goalM = () => C.goal_usd * M();
@@ -612,7 +622,7 @@ setInterval(tick, 1000);
 /* ---------- quick amounts ---------- */
 function renderQuick(){
   $("#quick").innerHTML = LEVELS.map((l, i) => `<button class="qa" data-l="${i}"><img src="${l.img}" alt="" loading="lazy">
-      <span class="qb"><span class="qt">${esc(l.title)}</span><b>${usd(l.amount)}</b><small>= ${usd(l.amount*M())} con x${M()}</small>
+      <span class="qb"><span class="qt">${esc(l.title)}</span><b>${money(l.amount)}</b><small>= ${money(l.amount*M())} con x${M()}</small>
       <strong>${esc(l.sub)}</strong><span class="qd">${esc(l.text)}</span></span></button>`).join("")
     + `<button class="qa other"><span class="qb"><span class="qt">Otro monto</span><strong>Vos elegís cuánto y a qué destinarlo</strong></span></button>`;
   $$("#quick .qa").forEach(b => b.onclick = () => { const l = LEVELS[b.dataset.l]; openModal(l ? { amount: l.amount, area: l.area, title: l.title } : {}); });
@@ -652,7 +662,7 @@ function openDetail(id){
         <h3 style="color:var(--navy);margin:0">De qué se trata</h3>
         <ul class="inc">${a.includes.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
         <h3 style="color:var(--navy);margin:20px 0 10px">Cómo sumarse</h3>
-        <div class="opts">${opts.map(([t,v,sub])=>`<button class="opt" data-ov="${v}" data-ot="${esc(t)}"><span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="p">${usd(v)}<small><br>vale ${usd(v*M())}</small></span></button>`).join("")}</div>
+        <div class="opts">${opts.map(([t,v,sub])=>`<button class="opt" data-ov="${v}" data-ot="${esc(t)}"><span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="p"><span data-usd="${v}">${money(v)}</span><small><br>vale <span data-usd="${v*M()}">${money(v*M())}</span></small></span></button>`).join("")}</div>
         <button class="btn btn-gold" style="width:100%;margin-top:16px" id="dArea">Donar otro monto</button>
       </div></div>`;
   $("#areaList").style.display = "none"; $("#detail").classList.add("on");
@@ -738,12 +748,11 @@ async function load(){
   }
   firstLoad = false;
 }
-load(); setInterval(load, 20000);
 
 /* =====================================================================
    MODAL DE DONACIÓN (único / mensual por N meses)
    ===================================================================== */
-const st = { freq: "once", months: 12, split: false, title: "", cur: "ARS" };
+const st = { freq: "once", months: 12, split: false, title: "", cur: CUR };
 $("#mArea").innerHTML += AREAS.map(a=>`<option value="${a.id}">${esc(shortName(a))}</option>`).join("");
 $("#mArea").onchange = () => { setTitle(""); upd(); };
 $("#monthChips").innerHTML = MONTH_OPTIONS.map(m=>`<button data-m="${m}">${m}</button>`).join("")
@@ -751,9 +760,33 @@ $("#monthChips").innerHTML = MONTH_OPTIONS.map(m=>`<button data-m="${m}">${m}</b
 
 function renderPresets(){
   const per = st.freq === "monthly" && !st.split;
-  $("#amounts").innerHTML = LEVELS.map((l, i)=>`<button data-l="${i}"><b>${usd(l.amount)}</b><span>${esc(l.title)}</span><small>vale ${usd(l.amount*M()*(per?st.months:1))}</small></button>`).join("");
-  $$("#amounts button").forEach(b => b.onclick = () => { const l = LEVELS[b.dataset.l]; $("#mAmount").value = l.amount; $("#mArea").value = l.area || ""; setTitle(l.title); upd(); });
+  $("#amounts").innerHTML = LEVELS.map((l, i)=>`<button data-l="${i}"><b>${money(l.amount)}</b><span>${esc(l.title)}</span><small>vale ${money(l.amount*M()*(per?st.months:1))}</small></button>`).join("");
+  $$("#amounts button").forEach(b => b.onclick = () => { const l = LEVELS[b.dataset.l]; $("#mAmount").value = toCur(l.amount); $("#mArea").value = l.area || ""; setTitle(l.title); upd(); });
 }
+/* ---------- dólares o pesos ---------- */
+let conv = null;   // última conversión, para volver al número original sin diferencias de redondeo
+function setCur(c){
+  if (c === CUR) return;
+  const v = +$("#mAmount").value, l = LEVELS.find(l => toCur(l.amount) === v && l.title === st.title);
+  CUR = c; try { localStorage.setItem("moneda", c); } catch {}
+  if (v){
+    const to = l ? toCur(l.amount) : conv && conv.to === v ? conv.from : c === "ARS" ? Math.round(v * C.ars_per_usd) : Math.round(v / C.ars_per_usd * 100) / 100;
+    conv = { from: v, to }; $("#mAmount").value = to;
+  }
+  st.cur = c;
+  renderCur();
+}
+function renderCur(){
+  $$("[data-cur]").forEach(b => { b.classList.toggle("on", b.dataset.cur === CUR); b.setAttribute("aria-pressed", b.dataset.cur === CUR); });
+  $("#curSign").textContent = CUR === "ARS" ? "$" : "USD";
+  $("#mAmount").setAttribute("aria-label", CUR === "ARS" ? "Monto en pesos" : "Monto en dólares");
+  $$("[data-usd]").forEach(e => e.textContent = money(+e.dataset.usd));
+  renderQuick(); renderPresets(); upd();
+}
+$$("[data-cur]").forEach(b => b.onclick = () => setCur(b.dataset.cur));
+/* Moneda en la que cobra el medio elegido. */
+const payCur = () => prov() === "paypal" ? "USD" : prov() === "transfer" ? st.cur : "ARS";
+
 /* ---------- medios de pago disponibles ---------- */
 const prov = () => document.querySelector('input[name="prov"]:checked')?.value;
 function renderPay(){
@@ -772,8 +805,8 @@ function renderPay(){
   $("#secure").textContent = waiting() ? `La campaña empieza el ${startDay()}. Desde ese día vas a poder donar.` : !p ? (st.freq === "monthly" ? "El pago mensual todavía no está disponible. Probá con un pago único." : "Los pagos todavía no están habilitados. Volvé a intentarlo pronto.")
     : p === "transfer" ? "En el próximo paso te mostramos los datos de la cuenta." : "🔒 El pago se procesa en la plataforma segura de Mercado Pago o PayPal.";
 }
-$$('input[name="prov"]').forEach(i => i.onchange = renderPay);
-$$("#cur button").forEach(b => b.onclick = () => { st.cur = b.dataset.c; renderPay(); });
+$$('input[name="prov"]').forEach(i => i.onchange = upd);
+$$("#cur button").forEach(b => b.onclick = () => { st.cur = b.dataset.c; upd(); });
 fetch(`${SUPABASE_URL}/functions/v1/create-donation`, { headers: { apikey: SUPABASE_KEY } })
   .then(r => r.ok ? r.json() : null).then(p => { if (p){ PAY = p; renderPay(); } }).catch(()=>{});
 
@@ -781,19 +814,22 @@ function upd(){
   renderPay();
   const v = +$("#mAmount").value || 0, monthly = st.freq === "monthly";
   const n = monthly ? st.months : 1;
-  const per = monthly && st.split ? Math.round(v / n * 100) / 100 : v;
+  const cent = CUR === "ARS" ? 1 : 100;
+  const per = monthly && st.split ? Math.round(v / n * cent) / cent : v;
   const total = Math.round(per * n * 100) / 100;
-  $$("#amounts button").forEach(b=>{ const l = LEVELS[b.dataset.l]; b.classList.toggle("on", l.amount === v && l.title === st.title); });
+  $$("#amounts button").forEach(b=>{ const l = LEVELS[b.dataset.l]; b.classList.toggle("on", toCur(l.amount) === v && l.title === st.title); });
   $$("#monthChips button").forEach(b=>b.classList.toggle("on", +b.dataset.m === st.months));
   $("#monthsBox").style.display = monthly ? "" : "none";
   $("#splitBox").style.display = monthly ? "" : "none";
   $("#amtLabel").textContent = monthly ? (st.split ? "Monto total" : "Monto por mes") : "Monto";
-  $("#arsEq").textContent = v ? `≈ ${ars(v)} ARS` : "";
+  $("#arsEq").textContent = !v ? "" : CUR === "ARS" ? `≈ ${usd(Math.round(v / C.ars_per_usd * 100) / 100)}` : `≈ ${ars(v)} ARS`;
   if (!v){ $("#impact").innerHTML = "Elegí o escribí un monto"; $("#mGo").textContent = "Donar"; return; }
-  $("#impact").innerHTML = monthly
-    ? `Pagás <b>${usd(per)}</b> por mes durante <b>${n} meses</b> (total ${usd(total)})<span class="big">La campaña recibe ${usd(total*M())}</span><small>El total comprometido suma al contador desde el primer pago.</small>`
-    : `Donás <b>${usd(total)}</b><span class="big">La campaña recibe ${usd(total*M())}</span><small>Gracias al matching x${M()} de los padrinos.</small>`;
-  $("#mGo").textContent = monthly ? `Donar ${usd(per)} / mes × ${n}` : `Donar ${usd(total)}`;
+  /* Si el medio cobra en otra moneda, se avisa el importe real. */
+  const pc = payCur(), charge = !prov() || pc === CUR ? "" : `<small>${prov() === "paypal" ? "PayPal cobra en dólares" : pc === "ARS" ? "Se cobra en pesos" : "Se transfiere en dólares"}: <b>${pc === "ARS" ? ars(per) : usd(Math.round(per / C.ars_per_usd * 100) / 100)}</b>${monthly ? " por mes" : ""}.</small>`;
+  $("#impact").innerHTML = (monthly
+    ? `Pagás <b>${fmt(per)}</b> por mes durante <b>${n} meses</b> (total ${fmt(total)})<span class="big">La campaña recibe ${fmt(total*M())}</span><small>El total comprometido suma al contador desde el primer pago.</small>`
+    : `Donás <b>${fmt(total)}</b><span class="big">La campaña recibe ${fmt(total*M())}</span><small>Gracias al matching x${M()} de los padrinos.</small>`) + charge;
+  $("#mGo").textContent = monthly ? `Donar ${fmt(per)} / mes × ${n}` : `Donar ${fmt(total)}`;
 }
 $$("#freq button").forEach(b => b.onclick = () => { st.freq = b.dataset.f; $$("#freq button").forEach(x=>x.classList.toggle("on",x===b)); renderPresets(); upd(); });
 $$("#monthChips button").forEach(b => b.onclick = () => { st.months = +b.dataset.m; $("#mMonths").value = ""; renderPresets(); upd(); });
@@ -809,7 +845,7 @@ function setTitle(title){
 function openModal({ amount = null, area = "", title = "" } = {}){
   setTitle(title);
   renderPresets();
-  $("#mAmount").value = amount || "";
+  $("#mAmount").value = amount ? toCur(amount) : "";
   $("#mArea").value = area || "";
   $("#mErr").textContent = "";
   upd();
@@ -823,9 +859,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape"){ $$(".modal"
 $("#mGo").onclick = async () => {
   const err = t => { $("#mErr").textContent = t; };
   const v = +$("#mAmount").value, monthly = st.freq === "monthly", n = monthly ? st.months : 1;
-  const per = monthly && st.split ? Math.round(v / n * 100) / 100 : v;
+  const cent = CUR === "ARS" ? 1 : 100, shown = monthly && st.split ? Math.round(v / n * cent) / cent : v;
+  const per = CUR === "ARS" ? Math.round(shown / C.ars_per_usd * 100) / 100 : shown;   // en dólares
   const name = $("#mName").value.trim(), email = $("#mEmail").value.trim();
-  if (!(per >= 1)) return err(monthly ? "El monto por mes debe ser de al menos USD 1." : "Ingresá un monto válido.");
+  if (!(per >= 1)) return err(monthly ? `El monto por mes debe ser de al menos ${money(1)}.` : `Ingresá un monto de al menos ${money(1)}.`);
   if (!name) return err("Completá tu nombre.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Ingresá un email válido.");
   const provider = prov();
@@ -839,7 +876,7 @@ $("#mGo").onclick = async () => {
     const r = await fetch(`${SUPABASE_URL}/functions/v1/create-donation`, { method: "POST",
       headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
       body: JSON.stringify({ provider, name, email, phone: $("#mPhone").value.trim(), area: $("#mArea").value,
-        amount_usd: per, months: n, currency: st.cur, ambassador: $("#mAmb").value, anonymous: $("#mAnon").checked, dedication, message: msg }) });
+        amount_usd: per, amount_ars: CUR === "ARS" && payCur() === "ARS" ? Math.round(shown) : undefined, months: n, currency: st.cur, ambassador: $("#mAmb").value, anonymous: $("#mAnon").checked, dedication, message: msg }) });
     const b = await r.json().catch(()=>({}));
     if (r.ok && b.transfer){ $("#mGo").disabled = false; upd(); return showTransfer(b); }
     if (!r.ok || !b.url) throw new Error(b.error || "No pudimos iniciar el pago.");
@@ -849,6 +886,9 @@ $("#mGo").onclick = async () => {
     $("#mGo").disabled = false; upd();
   }
 };
+
+renderCur();
+load(); setInterval(load, 20000);
 
 /* ---------- transferencia ---------- */
 let transferId = "";

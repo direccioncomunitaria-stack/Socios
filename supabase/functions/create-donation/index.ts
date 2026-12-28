@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const message = clean(b.message, 500), dedication = clean(b.dedication, 200);
     const area = AREAS.includes(b.area) ? b.area : null;
     const provider = PROVIDERS.includes(b.provider) ? b.provider as string : null;
-    const amount = Math.round(Number(b.amount_usd) * 100) / 100;
+    let amount = Math.round(Number(b.amount_usd) * 100) / 100;
     const months = Math.trunc(Number(b.months) || 1);
     const currency = b.currency === "USD" ? "USD" : "ARS";
 
@@ -42,6 +42,14 @@ Deno.serve(async (req) => {
     if (!(months >= 1 && months <= 60)) return json({ error: "La cantidad de meses debe estar entre 1 y 60." }, 400);
 
     const s = await settings();
+    // Si el donante eligió el monto en pesos, se cobra exactamente ese importe y los dólares salen de la cotización.
+    let amountArs = Math.round(amount * Number(s.ars_per_usd));
+    const chosenArs = Math.round(Number(b.amount_ars));
+    if (chosenArs > 0 && (provider === "mercadopago" || (provider === "transfer" && currency === "ARS"))) {
+      amountArs = chosenArs;
+      amount = Math.round(chosenArs / Number(s.ars_per_usd) * 100) / 100;
+      if (!(amount >= 1 && amount <= 100000)) return json({ error: "Monto inválido." }, 400);
+    }
     if (new Date(s.ends_at).getTime() < Date.now()) return json({ error: "La campaña ya finalizó." }, 400);
 
     const account = s.bank_accounts?.[currency];
@@ -57,7 +65,6 @@ Deno.serve(async (req) => {
       ambassador = a?.slug ?? null;
     }
 
-    const amountArs = Math.round(amount * Number(s.ars_per_usd));
     const { data: d, error } = await db().from("donations").insert({
       provider, name, email, phone: phone || null, anonymous: !!b.anonymous, message: message || null,
       dedication: dedication || null, area, amount_usd: amount, months, ambassador,
