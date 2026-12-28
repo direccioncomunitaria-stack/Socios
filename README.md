@@ -42,7 +42,7 @@ Página de donaciones estilo Charidy para la campaña **Binián Atid** (בניי
 - **Embajadores:** agregar, copiar el link, ocultar.
 - **Configuración:** cotización, primer y último día de campaña, contacto del pie y cuentas bancarias en pesos y dólares.
 
-Antes del primer día la página muestra la cuenta regresiva y no deja donar. Para probar los pagos antes, abrirla con `?prueba=1`.
+El primer día es opcional: vacío, se puede donar desde ya. Si se carga, antes de esa fecha la página muestra la cuenta regresiva y no deja donar. Para probar los pagos antes, abrirla con `?prueba=1`.
 
 Desde Supabase › Table editor:
 

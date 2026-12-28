@@ -517,7 +517,7 @@ const LEVELS = [
 const MONTH_OPTIONS = [3, 6, 10, 12, 18, 24];
 
 /* Valores por defecto mientras carga (y si no hay conexión). */
-let C = { goal_usd: 30000, match_multiplier: 2, ars_per_usd: 1460, starts_at: "2027-01-04T00:00:00-03:00", ends_at: "2027-02-28T23:59:00-03:00",
+let C = { goal_usd: 30000, match_multiplier: 2, ars_per_usd: 1460, starts_at: null, ends_at: "2027-02-28T23:59:00-03:00",
           raised_usd: 0, given_usd: 0, donors: 0, by_area: {} };
 let DONORS = [], AMBS = [];
 let PAY = { mercadopago: true, paypal: true, transfer: [] };   // se actualiza con lo que esté configurado
