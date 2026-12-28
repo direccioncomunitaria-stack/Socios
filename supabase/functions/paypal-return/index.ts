@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     if (!approved) return redirect(withParams(site, { donacion: "pendiente", id }));
     await db().from("donations").update({
       status: "approved", approved_at: new Date().toISOString(), payments_received: received, raw,
-    }).eq("id", d.id).eq("status", "pending");
+    }).eq("id", d.id).in("status", ["pending", "cancelled"]);
     return redirect(withParams(site, { donacion: "ok", id }));
   } catch (e) {
     console.error(e);

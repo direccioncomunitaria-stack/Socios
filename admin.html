@@ -123,10 +123,10 @@
     <div class="filters">
       <input type="search" id="q" placeholder="Buscar nombre, mail, teléfono, mensaje…">
       <select id="fStatus">
+        <option value="">Todos los estados</option>
         <option value="approved">Aprobadas</option>
         <option value="pending">Pendientes</option>
         <option value="cancelled">Canceladas / reintegradas</option>
-        <option value="">Todos los estados</option>
       </select>
       <select id="fProvider">
         <option value="">Todos los medios</option>
@@ -278,7 +278,7 @@ function render() {
     <td>${PROV[r.provider] || esc(r.provider)}${r.provider_ref ? `<div class="small">${esc(r.provider_ref)}</div>` : ""}${r.transfer_currency ? `<div class="small">en ${r.transfer_currency === "USD" ? "dólares" : "pesos"}</div>` : ""}</td>
     <td>${esc(AREA[r.area || "general"] || r.area)}${r.ambassador ? `<div class="small">vía ${esc(ambName(r.ambassador))}</div>` : ""}</td>
     <td>${r.dedication ? `<div>${esc(r.dedication)}</div>` : ""}${r.message ? `<div class="small">“${esc(r.message)}”</div>` : ""}</td>
-    <td><span class="pill s-${esc(r.status)}">${STAT[r.status] || esc(r.status)}</span>${r.provider === "transfer" ? review(r) : ""}</td>
+    <td><span class="pill s-${esc(r.status)}">${STAT[r.status] || esc(r.status)}</span>${r.provider === "transfer" ? review(r) : online(r)}</td>
   </tr>`).join("") || '<tr><td colspan="12" class="small" style="padding:24px;text-align:center">No hay donaciones con estos filtros.</td></tr>';
 }
 
@@ -287,6 +287,8 @@ const ambName = s => ambs.find(a => a.slug === s)?.name || s || "";
 const review = r => `<div>${r.receipt_path ? `<button class="mini" data-act="receipt" data-id="${r.id}">Ver comprobante</button>` : '<div class="small">Sin comprobante</div>'}
   ${r.status !== "approved" ? `<button class="mini ok" data-act="approved" data-id="${r.id}">Confirmar</button>` : `<button class="mini" data-act="pending" data-id="${r.id}">Volver a pendiente</button>`}
   ${r.status === "pending" ? `<button class="mini no" data-act="cancelled" data-id="${r.id}">Rechazar</button>` : ""}</div>`;
+const online = r => r.status === "pending" ? `<div><button class="mini no" data-act="cancel-online" data-id="${r.id}">Cancelar</button></div>`
+  : r.status === "cancelled" ? `<div><button class="mini" data-act="restore-online" data-id="${r.id}">Volver a pendiente</button></div>` : "";
 $("#rows").addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const r = all.find(x => x.id === b.dataset.id), act = b.dataset.act;
@@ -296,6 +298,13 @@ $("#rows").addEventListener("click", async e => {
     if (error) { w?.close(); return alert("No se pudo abrir: " + error.message); }
     if (w) { w.opener = null; w.location.href = data.signedUrl; } else location.href = data.signedUrl;
     return;
+  }
+  if (act === "cancel-online" || act === "restore-online") {
+    if (act === "cancel-online" && !confirm(`¿Cancelar la donación pendiente de ${r.name}? Si igual llega a pagar, se aprueba sola.`)) return;
+    b.disabled = true;
+    const { error } = await sb.rpc("admin_cancel_online", { p_id: r.id, p_cancel: act === "cancel-online" });
+    if (error) alert("No se pudo guardar: " + error.message);
+    return load();
   }
   let amount = null;
   if (act === "approved") {

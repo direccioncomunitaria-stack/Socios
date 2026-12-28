@@ -86,7 +86,7 @@
   .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
   .cursw button{padding:7px 14px;font-size:14px;white-space:nowrap}
   .qhead .cursw{background:#e9e7df}
-  .amt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 8px}
+  .amt-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 8px}
   .amt-head .sec{margin:0}
   .quick h3{margin:0;color:var(--navy);font-size:20px}
   .quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
@@ -335,7 +335,7 @@
     </div>
 
     <div class="quick">
-      <div class="qhead"><h3>Elegí tu aporte</h3><div class="seg cursw" role="group" aria-label="Moneda"><button type="button" data-cur="USD">Dólares</button><button type="button" data-cur="ARS">Pesos</button></div></div>
+      <div class="qhead"><h3>Elegí tu aporte</h3><div class="seg cursw" role="group" aria-label="Moneda"><button type="button" data-cur="USD">Dólares (USD)</button><button type="button" data-cur="ARS">Pesos (ARS)</button></div></div>
       <div class="quick-grid" id="quick"></div>
     </div>
 
@@ -429,7 +429,7 @@
       <div class="chips" id="monthChips"></div>
     </div>
 
-    <div class="amt-head"><div class="sec" id="amtLabel">Monto</div><div class="seg cursw" role="group" aria-label="Moneda"><button type="button" data-cur="USD">Dólares</button><button type="button" data-cur="ARS">Pesos</button></div></div>
+    <div class="amt-head"><div class="sec" id="amtLabel">Monto</div><div class="seg cursw" role="group" aria-label="Moneda"><button type="button" data-cur="USD">Dólares (USD)</button><button type="button" data-cur="ARS">Pesos (ARS)</button></div></div>
     <div class="amounts" id="amounts"></div>
     <div class="amt-in"><span id="curSign">USD</span><input id="mAmount" type="number" min="1" step="any" inputmode="decimal" aria-label="Monto en dólares"><small id="arsEq"></small></div>
     <label class="split" id="splitBox" style="display:none"><input type="checkbox" id="mSplit"> Prefiero ingresar el total y dividirlo en cuotas</label>
@@ -441,10 +441,6 @@
       <label data-p="mercadopago"><input type="radio" name="prov" value="mercadopago" checked><b>Mercado Pago</b><small>En pesos · tarjeta, débito o dinero en cuenta</small></label>
       <label data-p="paypal"><input type="radio" name="prov" value="paypal"><b>PayPal</b><small>En dólares · tarjeta internacional</small></label>
       <label data-p="transfer"><input type="radio" name="prov" value="transfer"><b>Transferencia</b><small>Alias o CBU · solo pago único</small></label>
-    </div>
-    <div class="seg" id="cur" style="margin-top:8px" hidden>
-      <button type="button" data-c="ARS">En pesos</button>
-      <button type="button" data-c="USD">En dólares</button>
     </div>
 
     <div class="sec">Tus datos</div>
@@ -523,7 +519,7 @@ const LEVELS = [
 const MONTH_OPTIONS = [3, 6, 10, 12, 18, 24];
 
 /* Valores por defecto mientras carga (y si no hay conexión). */
-let C = { goal_usd: 30000, match_multiplier: 2, ars_per_usd: 1460, starts_at: null, ends_at: "2027-02-28T23:59:00-03:00",
+let C = { goal_usd: 30000, match_multiplier: 2, ars_per_usd: 1650, starts_at: null, ends_at: "2027-02-28T23:59:00-03:00",
           raised_usd: 0, given_usd: 0, donors: 0, by_area: {} };
 let DONORS = [], AMBS = [];
 let PAY = { mercadopago: true, paypal: true, transfer: [] };   // se actualiza con lo que esté configurado
@@ -773,7 +769,6 @@ function setCur(c){
     const to = l ? toCur(l.amount) : conv && conv.to === v ? conv.from : c === "ARS" ? Math.round(v * C.ars_per_usd) : Math.round(v / C.ars_per_usd * 100) / 100;
     conv = { from: v, to }; $("#mAmount").value = to;
   }
-  st.cur = c;
   renderCur();
 }
 function renderCur(){
@@ -797,16 +792,14 @@ function renderPay(){
     const next = Object.keys(can).find(k => can[k]);
     if (next) document.querySelector(`input[name="prov"][value="${next}"]`).checked = true;
   }
-  if (!PAY.transfer.includes(st.cur)) st.cur = PAY.transfer[0] || "ARS";
-  $("#cur").hidden = prov() !== "transfer" || PAY.transfer.length < 2;
-  $$("#cur button").forEach(b => b.classList.toggle("on", b.dataset.c === st.cur));
+  /* La cuenta para transferir sigue a la moneda elegida arriba (o la única que haya). */
+  st.cur = PAY.transfer.includes(CUR) ? CUR : PAY.transfer[0] || "ARS";
   const p = prov();
   $("#mGo").disabled = !p || waiting();
   $("#secure").textContent = waiting() ? `La campaña empieza el ${startDay()}. Desde ese día vas a poder donar.` : !p ? (st.freq === "monthly" ? "El pago mensual todavía no está disponible. Probá con un pago único." : "Los pagos todavía no están habilitados. Volvé a intentarlo pronto.")
     : p === "transfer" ? "En el próximo paso te mostramos los datos de la cuenta." : "🔒 El pago se procesa en la plataforma segura de Mercado Pago o PayPal.";
 }
 $$('input[name="prov"]').forEach(i => i.onchange = upd);
-$$("#cur button").forEach(b => b.onclick = () => { st.cur = b.dataset.c; upd(); });
 fetch(`${SUPABASE_URL}/functions/v1/create-donation`, { headers: { apikey: SUPABASE_KEY } })
   .then(r => r.ok ? r.json() : null).then(p => { if (p){ PAY = p; renderPay(); } }).catch(()=>{});
 

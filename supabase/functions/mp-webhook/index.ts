@@ -6,7 +6,7 @@ const ok = () => new Response("ok", { status: 200 });
 async function approve(id: string, patch: Record<string, unknown>) {
   await db().from("donations")
     .update({ status: "approved", approved_at: new Date().toISOString(), ...patch })
-    .eq("id", id).eq("status", "pending");
+    .eq("id", id).in("status", ["pending", "cancelled"]);
 }
 
 Deno.serve(async (req) => {
