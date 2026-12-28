@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Binián Atid · Comunidad Israelita de Santa Fe</title>
-<meta name="description" content="Binián Atid · Construir el futuro. Cada donación se duplica x2. Campaña de la Comunidad Israelita de Santa Fe.">
+<meta name="description" content="Becas, asistencia a familias, educación, adultos mayores, vida judía y memoria: seis proyectos de la Comunidad Israelita de Santa Fe. Cada donación se duplica.">
 <meta property="og:title" content="Binián Atid · Cada donación se duplica x2">
-<meta property="og:description" content="Honramos nuestra historia. Construimos el futuro. Sumate: cada peso que dones vale el doble.">
-<meta property="og:image" content="img/templo-render.jpg">
+<meta property="og:description" content="Una campaña, seis proyectos, un mismo futuro. Sumate: cada peso que dones vale el doble.">
+<meta property="og:image" content="https://direccioncomunitaria-stack.github.io/Socios/img/templo-lleno.jpg">
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
@@ -51,6 +51,8 @@
   .hero p.sub{font-size:17px;opacity:.85;margin:0;max-width:520px}
   .hero-media{border-radius:var(--radius);overflow:hidden;aspect-ratio:16/10;background:var(--navy-2);box-shadow:0 20px 50px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);position:relative}
   .hero-media img,.hero-media iframe{width:100%;height:100%;object-fit:cover;border:0}
+  .hero-media .mosaic{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;height:100%}
+  .mosaic img,.area .ph img{min-height:0;object-position:50% 25%}
   .x2-badge{position:absolute;right:14px;bottom:14px;background:var(--gold);color:var(--navy-3);border-radius:999px;width:92px;height:92px;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1;box-shadow:0 8px 20px rgba(0,0,0,.35);transform:rotate(-8deg)}
   .x2-badge b{font-family:"Playfair Display",serif;font-size:34px;display:block}
   .x2-badge small{font-size:10px;letter-spacing:1px;text-transform:uppercase}
@@ -107,7 +109,7 @@
   .panel-head h2{margin:6px 0 4px;color:var(--navy);font-size:30px}
   .panel-head p{margin:0;color:var(--muted)}
 
-  .areas{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
   .area{overflow:hidden;display:flex;flex-direction:column}
   .area .ph{aspect-ratio:16/10;overflow:hidden;position:relative;background:var(--navy)}
   .area .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
@@ -154,9 +156,6 @@
   .steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
   .steps li:before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;font-size:14px}
 
-  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-  .toolbar input,.toolbar select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-  .toolbar input{flex:1;min-width:180px}
   .donors{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
   .donor{padding:16px;display:flex;gap:12px;align-items:flex-start}
   .avatar{width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;flex:none;font-family:"Playfair Display",serif}
@@ -279,10 +278,17 @@
       <div class="heb">בניין עתיד</div>
       <p class="tag">Binián Atid · Construir el futuro</p>
       <h1>Honramos nuestra historia.<br>Construimos el <em>futuro</em>.</h1>
-      <p class="sub">Dos grandes ejes para nuestra comunidad: el templo <b>Agudas Ajim</b> y la escuela <b>Bialik</b>. Durante la campaña, <b>cada donación se duplica</b>.</p>
+      <p class="sub">Becas, asistencia a familias, educación, adultos mayores, vida judía y memoria: seis proyectos que sostienen a nuestra comunidad todos los días. Durante la campaña, <b>cada donación se duplica</b>.</p>
     </div>
     <div class="hero-media" id="heroMedia">
-      <img src="img/templo-render.jpg" alt="Render del nuevo frente de la Comunidad Israelita de Santa Fe">
+      <div class="mosaic">
+        <img src="img/aulas-jardin.jpg" alt="La hora del cuento en el Jardín">
+        <img src="img/comunidad-08.jpg" alt="Una visita a un vecino de la comunidad">
+        <img src="img/comunidad-09.jpg" alt="Encuentro de adultos mayores">
+        <img src="img/aulas-shabat.jpg" alt="Shabat en la escuela">
+        <img src="img/tec-clase.jpg" alt="Tecnología en la escuela Bialik">
+        <img src="img/comunidad-10.jpg" alt="Un rollo de la Torá en exhibición">
+      </div>
       <div class="x2-badge"><div><b class="mxv">x2</b><small>Matching</small></div></div>
     </div>
   </div>
@@ -333,20 +339,12 @@
     <nav class="tabs" role="tablist">
       <button class="on" data-tab="donors">Donantes <span class="count" id="tabDonors">0</span></button>
       <button data-tab="ambs" id="tabAmbs" hidden>Embajadores <span class="count" id="tabAmbsN">0</span></button>
-      <button data-tab="areas">Los dos ejes</button>
+      <button data-tab="areas">Los seis proyectos</button>
       <button data-tab="about">Sobre la campaña</button>
       <button data-tab="photos">Fotos</button>
     </nav>
 
     <div class="panel on" id="p-donors">
-      <div class="toolbar">
-        <input id="q" type="search" placeholder="Buscar donante…">
-        <select id="sort">
-          <option value="recent">Más recientes</option>
-          <option value="amount">Mayor monto</option>
-          <option value="name">Nombre A-Z</option>
-        </select>
-      </div>
       <div class="donors" id="donors"></div>
     </div>
 
@@ -359,9 +357,9 @@
     <div class="panel" id="p-areas">
       <div id="areaList">
         <div class="panel-head">
-          <div class="eyebrow">Los dos ejes</div>
-          <h2>Templo y escuela: dos ejes, un mismo futuro</h2>
-          <p>Podés destinar tu donación a Agudas Ajim o a Bialik, o dejar que vaya donde más se necesite.</p>
+          <div class="eyebrow">Los seis proyectos</div>
+          <h2>Una campaña, seis proyectos, un mismo futuro</h2>
+          <p>Todo lo que se recauda va a la comunidad. Podés elegir a qué proyecto destinar tu donación o dejar que vaya donde más se necesite.</p>
         </div>
         <div class="areas" id="areas"></div>
       </div>
@@ -373,9 +371,12 @@
         <div class="card">
           <div class="eyebrow">Binián Atid</div>
           <h2 style="color:var(--navy);margin:6px 0 12px">Cada aporte construye algo que <em>queda</em>.</h2>
-          <p><b>Binián Atid</b> (<span class="heb">בניין עתיד</span>, “construir el futuro”) es la campaña comunitaria 2026 de la Comunidad Israelita de Santa Fe. Tiene dos grandes ejes: <b>Agudas Ajim</b>, nuestro templo (con el SUM, los patios, las cocinas, los baños, la rampa de accesibilidad y el Museo de la Memoria), y <b>Bialik</b>, nuestra escuela (mejora de las aulas, tecnología y un aula inmersiva).</p>
-          <p>Nuestra meta es reunir <b id="aGoal">USD 30.000</b>. Un grupo de padrinos se comprometió a <b>duplicar cada donación</b>, así que al llegar a la meta la comunidad recibe <b id="aGoalM">USD 60.000</b>.</p>
-          <div class="note"><b>Dedicá tu aporte.</b>Podés hacer tu donación en honor o en memoria de un ser querido. La dedicatoria aparece junto a tu nombre en la lista de donantes.</div>
+          <p><b>Binián Atid</b> (<span class="heb">בניין עתיד</span>, “construir el futuro”) es la campaña comunitaria 2026 de la Comunidad Israelita de Santa Fe. La meta es de <b id="aGoal">USD 30.000</b>: con el aporte de los padrinos, la comunidad recibe <b id="aGoalM">USD 60.000</b>.</p>
+          <p>Construir el futuro no es solo levantar paredes: es que cada chico pueda estudiar, que ninguna familia se quede sin lo básico, que nuestros mayores tengan su lugar, que la vida judía siga viva y que la memoria se transmita.</p>
+          <h3 style="margin:24px 0 4px">Una campaña, seis proyectos, un mismo futuro</h3>
+          <p style="margin:0">Todo lo que se recauda va a la comunidad y se destina a estos proyectos:</p>
+          <ul class="inc" id="aboutList"></ul>
+          <div class="note"><b>Dedicá tu aporte.</b>Podés hacer tu donación en honor o en memoria de un ser querido; la dedicatoria aparece junto a tu nombre.</div>
         </div>
         <div class="card">
           <h3>¿Cómo funciona?</h3>
@@ -501,15 +502,15 @@ const SUPABASE_URL = "https://mwgcihrwmezqhcnhmimc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_P9TrYnD7lZDZDL7sdcTW4A_7x26vGdV";   // clave pública (es segura en el navegador)
 /* Montos sugeridos: los mismos valores y textos que la campaña en Charidy. */
 const LEVELS = [
-  { amount: 40, title: "Reshet: bolsones", sub: "Un bolsón de alimentos para una familia", img: "img/nivel-bolsones.png",
+  { amount: 40, title: "Reshet: bolsones", sub: "Un bolsón de alimentos para una familia", img: "img/nivel-bolsones.png", area: "reshet",
     text: "Tu aporte cubre un bolsón mensual con alimentos, productos de higiene y limpieza para una familia que lo necesita." },
-  { amount: 100, title: "Adultos mayores", sub: "Talleres y encuentros de Shoresh para nuestros mayores", img: "img/nivel-mayores.png",
+  { amount: 100, title: "Adultos mayores", sub: "Talleres y encuentros de Shoresh para nuestros mayores", img: "img/nivel-mayores.png", area: "shoresh",
     text: "Acompañás las actividades de Shoresh: gimnasia, estimulación cognitiva, talleres, salidas culturales y encuentros semanales para más de 240 personas de 60+." },
-  { amount: 150, title: "Vida judía", sub: "Shabat, festividades y estudio para toda la comunidad", img: "img/nivel-vida-judia.png",
+  { amount: 150, title: "Vida judía", sub: "Shabat, festividades y estudio para toda la comunidad", img: "img/nivel-vida-judia.png", area: "vida-judia",
     text: "Sostiene cenas y kits de Shabat, la celebración de las festividades, música en el servicio y espacios de estudio para chicos, jóvenes y adultos." },
-  { amount: 200, title: "Renovación del museo", sub: "Una nueva muestra para el Museo de la Memoria", img: "img/nivel-museo.png", area: "agudas",
+  { amount: 200, title: "Renovación del museo", sub: "Una nueva muestra para el Museo de la Memoria", img: "img/nivel-museo.png", area: "museo",
     text: "Ayudás a renovar la muestra permanente del Museo de la Memoria, que en 2025 recibió más de 1.400 visitantes, entre ellos casi 500 alumnos de escuelas." },
-  { amount: 250, title: "Becas escolares", sub: "Que ningún chico quede afuera de la educación judía", img: "img/nivel-becas.png", area: "bialik",
+  { amount: 250, title: "Becas escolares", sub: "Que ningún chico quede afuera de la educación judía", img: "img/nivel-becas.png", area: "becas",
     text: "Tu aporte ayuda a sostener las becas de la Escuela Bialik para que ningún chico quede afuera de la educación judía por motivos económicos." },
   { amount: 300, title: "Escuela Bialik", sub: "Educación judía de calidad para las próximas generaciones", img: "img/nivel-bialik.png", area: "bialik",
     text: "Acompañás a la Escuela Bialik en su tarea de dar a nuestros chicos una educación judía de calidad, con identidad, valores y vínculo con Israel." },
@@ -523,31 +524,33 @@ let DONORS = [], AMBS = [];
 let PAY = { mercadopago: true, paypal: true, transfer: [] };   // se actualiza con lo que esté configurado
 const REF = (new URLSearchParams(location.search).get("ref") || "").toLowerCase();   // link de embajador
 
+/* Los seis proyectos. Los id también están en supabase/functions/create-donation. */
 const AREAS = [
-  { id: "agudas", num: "01", name: "Agudas Ajim", short: "Agudas Ajim (templo)", kicker: "El templo", img: "img/templo-render.jpg",
-    tagline: "El corazón de la Kehilá. Puesta en valor integral del templo y de todos sus espacios: el SUM, los patios, las cocinas, los baños, la accesibilidad y el Museo de la Memoria.",
-    includes: [
-      "Templo — puesta en valor del espacio de oración y pintura general",
-      "Armado del SUM — salón de usos múltiples para la comunidad",
-      "Patios — puesta en valor de los espacios exteriores y el quincho",
-      "Cocinas — renovación y equipamiento",
-      "Baños — mejora completa",
-      "Rampa de accesibilidad — un templo abierto para todos",
-      "Museo de la Memoria — renovación del espacio, tótem con IA y nuevos recorridos",
-    ],
-    gallery: [["img/templo-lleno.jpg","El templo lleno, en cada encuentro"],["img/templo-cantar.jpg","La alegría de cantar juntos"],["img/templo-mesa.jpg","La mesa que nos reúne"],["img/templo-lagbaomer.jpg","Lag BaOmer alrededor del fuego"],["img/templo-aron.jpg","Hoy: el Aron Hakodesh y la bimá"],["img/templo-salon.jpg","Hoy: el salón principal del templo"],["img/patio-render.jpg","Así imaginamos los patios renovados"],["img/museo-render.jpg","Así quedará el Museo de la Memoria"],["img/museo-objetos.jpg","Museo: objetos y paneles históricos"]],
-    options: [["Rampa de accesibilidad","",null],["Mejora de los baños","",null],["Cocinas","",null],["Armado del SUM","",null],["Puesta en valor de los patios","",null],["Museo de la Memoria","tótem con IA, recorridos, renovación",null],["Dedicatoria de un espacio","placa permanente · naming",null]],
-    note: ["Una oportunidad única de naming.","Un espacio del templo —el SUM, el museo, los patios— puede llevar el nombre que el donante elija, en honor o memoria de un ser querido."] },
-  { id: "bialik", num: "02", name: "Bialik", short: "Bialik (escuela)", kicker: "La escuela", img: "img/aula-hoy.jpg",
-    tagline: "Educación del siglo XXI: mejora de las aulas, compra de tecnología y un aula inmersiva para que nuestros chicos aprendan con lo mejor.",
-    includes: [
-      "Mejora de las aulas — mobiliario nuevo y flexible, guardado, pizarras digitales y puertas vidriadas",
-      "Compra de tecnología — computadoras, robótica, impresión 3D y LEGO Movie Maker",
-      "Aula inmersiva — un espacio para aprender con proyección y experiencias interactivas",
-    ],
-    gallery: [["img/aula-hoy.jpg","Una de nuestras aulas hoy"],["img/aulas-hoy-2.jpg","Las aulas hoy"],["img/aulas-secundaria.jpg","Secundaria: aprender haciendo"],["img/aulas-jardin.jpg","La hora del cuento en el Jardín"],["img/aulas-shabat.jpg","Shabat en la escuela"],["img/tec-robotica.jpg","Robótica y programación en el aula"],["img/tec-clase.jpg","Tecnología en cada clase"],["img/tec-identidad.jpg","La identidad que se transmite"],["img/tec-equipo.jpg","Aprender jugando, en equipo"],["img/tec-kits.jpg","Equipos, placas y kits de robótica en uso"]],
-    options: [["Set de lápices 3D","",30],["Kit de robótica","",36],["LEGO Movie Maker","",185],["Una computadora","",875],["Media aula","mejora de un aula",7500],["Apadriná un aula","aula completa renovada",15000],["Aula inmersiva","",null]],
-    note: ["Dedicá un aula.","Cada aula puede llevar una placa con el nombre del donante o de un ser querido."] },
+  { id: "becas", name: "Becas escolares", kicker: "Educación", img: "img/aulas-jardin.jpg",
+    tagline: "Que ningún chico quede afuera de la educación judía.",
+    includes: ["Becas para la Escuela Bialik", "Para que ninguna familia tenga que resignar la escuela por motivos económicos"],
+    gallery: [["img/aulas-jardin.jpg","La hora del cuento en el Jardín"],["img/aulas-secundaria.jpg","Secundaria: aprender haciendo"],["img/comunidad-04.jpg","Alumnas de Bialik con un rollo de la Torá"],["img/tec-equipo.jpg","Aprender jugando, en equipo"]] },
+  { id: "reshet", name: "Reshet – bolsones", kicker: "Asistencia a familias", img: "img/comunidad-08.jpg",
+    tagline: "Más de 70 bolsones por mes con alimentos, productos de higiene y limpieza para familias que lo necesitan.",
+    includes: ["Alimentos", "Productos de higiene", "Productos de limpieza", "Más de 70 bolsones por mes"],
+    gallery: [["img/comunidad-08.jpg","Una visita, un gesto"],["img/comunidad-01.jpg","Amasando en comunidad"],["img/comunidad-07.jpg","Manos en la masa"]] },
+  { id: "shoresh", name: "Adultos mayores (Shoresh)", kicker: "Adultos mayores", img: "img/comunidad-09.jpg",
+    tagline: "Talleres, actividades y encuentros semanales para personas de 60+.",
+    includes: ["Gimnasia y estimulación cognitiva", "Talleres y salidas culturales", "Encuentros semanales"],
+    gallery: [["img/comunidad-09.jpg","Encuentro de adultos mayores"],["img/comunidad-02.jpg","Compartiendo la mesa"]] },
+  { id: "vida-judia", name: "Vida judía", kicker: "Comunidad", img: "img/aulas-shabat.jpg",
+    tagline: "Cenas, kits de Shabat, Jaguim, música y espacios de estudio para toda la comunidad.",
+    includes: ["Cenas y kits de Shabat", "Celebración de los Jaguim", "Música en el servicio", "Espacios de estudio para chicos, jóvenes y adultos"],
+    gallery: [["img/aulas-shabat.jpg","Shabat en la escuela"],["img/templo-lleno.jpg","El templo lleno, en cada encuentro"],["img/templo-cantar.jpg","La alegría de cantar juntos"],["img/templo-lagbaomer.jpg","Lag BaOmer alrededor del fuego"],["img/templo-mesa.jpg","La mesa que nos reúne"],["img/comunidad-03.jpg","Sucot en la escuela"],["img/tec-identidad.jpg","La identidad que se transmite"]] },
+  { id: "bialik", name: "Modernización tecnológica de la Bialik", short: "Escuela Bialik", kicker: "Tecnología", img: "img/tec-robotica.jpg",
+    tagline: "Adquisición de nuevas computadoras, kits de robótica y más reformas edilicias.",
+    includes: ["Nuevas computadoras", "Kits de robótica", "Reformas edilicias"],
+    gallery: [["img/tec-robotica.jpg","Robótica y programación en el aula"],["img/tec-clase.jpg","Tecnología en cada clase"],["img/tec-kits.jpg","Equipos, placas y kits de robótica en uso"],["img/comunidad-06.jpg","Tecnología en el aula"]],
+    options: [["Kit de robótica",36],["Una computadora",875]] },
+  { id: "museo", name: "Renovación del Museo de la Memoria", short: "Museo de la Memoria", kicker: "Memoria", img: "img/comunidad-10.jpg",
+    tagline: "Una nueva muestra permanente para un museo que en 2025 recibió más de 1.400 visitantes, entre ellos casi 500 alumnos de escuelas.",
+    includes: ["Nueva muestra permanente", "Más de 1.400 visitantes en 2025", "Casi 500 alumnos de escuelas"],
+    gallery: [["img/comunidad-10.jpg","Un rollo de la Torá en exhibición"],["img/museo-render.jpg","Así imaginamos el museo renovado"],["img/museo-objetos.jpg","Así imaginamos la nueva muestra"]] },
 ];
 
 /* ---------- helpers ---------- */
@@ -622,39 +625,40 @@ $$(".tabs button").forEach(b => b.onclick = () => {
   if (b.dataset.tab === "areas") closeDetail();
 });
 
-/* ---------- areas ---------- */
+/* ---------- proyectos ---------- */
+$("#aboutList").innerHTML = AREAS.map(a => `<li><b>${esc(a.name)}:</b> ${esc(a.tagline)}</li>`).join("");
 $("#areas").innerHTML = AREAS.map(a => `<article class="card area">
-  <div class="ph"><img src="${a.img}" alt="${esc(a.name)}" loading="lazy"><span class="num">EJE ${a.num} · ${esc(a.kicker).toUpperCase()}</span></div>
+  <div class="ph"><img src="${a.img}" alt="${esc(a.name)}" loading="lazy"><span class="num">${esc(a.kicker).toUpperCase()}</span></div>
   <div class="body"><h3>${esc(a.name)}</h3><p>${esc(a.tagline)}</p>
-    ${a.funded?"":`<div class="raisedA"><span>Recaudado en la campaña</span><b data-araised="${a.id}">USD 0</b></div>`}
+    <div class="raisedA"><span>Recaudado en la campaña</span><b data-araised="${a.id}">USD 0</b></div>
     <div class="actions"><button class="btn btn-ghost" data-more="${a.id}">Ver proyecto</button>
-    ${a.funded?"":`<button class="btn btn-navy" data-area="${a.id}">Donar</button>`}</div></div></article>`).join("");
+    <button class="btn btn-navy" data-area="${a.id}">Donar</button></div></div></article>`).join("");
 $$("[data-more]").forEach(b => b.onclick = () => openDetail(b.dataset.more));
 $$("#areas [data-area]").forEach(b => b.onclick = () => openModal({ area: b.dataset.area }));
 function renderAreaTotals(){ $$("[data-araised]").forEach(e => e.textContent = usd(C.by_area?.[e.dataset.araised] || 0)); }
 
 function openDetail(id){
   const a = AREAS.find(x=>x.id===id);
+  const opts = [...LEVELS.filter(l => l.area === id).map(l => [l.title, l.amount, l.sub]), ...(a.options || [])];
   $("#detail").innerHTML = `
-    <button class="btn btn-ghost btn-sm" id="back">← Volver a los dos ejes</button>
+    <button class="btn btn-ghost btn-sm" id="back">← Volver a los seis proyectos</button>
     <div class="detail-grid">
-      <div class="card"><div class="eyebrow">Eje ${a.num} · ${esc(a.kicker)}</div><h2>${esc(a.name)}</h2>
+      <div class="card"><div class="eyebrow">${esc(a.kicker)}</div><h2>${esc(a.name)}</h2>
         <p style="color:var(--muted);margin:0">${esc(a.tagline)}</p>
         <div class="gallery">${a.gallery.map(([src,cap])=>`<figure><img src="${src}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div></div>
       <div class="card">
-        <div class="invest"><div class="eyebrow">Recaudado para ${esc(a.name)}</div><b>${usd(C.by_area?.[a.id]||0)}</b>
+        <div class="invest"><div class="eyebrow">Recaudado para este proyecto</div><b>${usd(C.by_area?.[a.id]||0)}</b>
           <small>en esta campaña, con el matching x${M()}</small></div>
-        <h3 style="color:var(--navy);margin:0">Qué incluye</h3>
+        <h3 style="color:var(--navy);margin:0">De qué se trata</h3>
         <ul class="inc">${a.includes.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
-        ${a.options.length?`<h3 style="color:var(--navy);margin:20px 0 10px">Cómo sumarse</h3>
-        <div class="opts">${a.options.map(([t,s,v])=>`<button class="opt" data-ov="${v??""}" data-ot="${esc(t)}"><span>${esc(t)}${s?`<small>${esc(s)}</small>`:""}</span><span class="p">${v?`${usd(v)}<small><br>vale ${usd(v*M())}</small>`:"a convenir"}</span></button>`).join("")}</div>`:""}
-        ${a.note?`<div class="note"><b>${esc(a.note[0])}</b>${esc(a.note[1])}</div>`:""}
-        ${a.funded?"":`<button class="btn btn-gold" style="width:100%;margin-top:16px" id="dArea">Donar a ${esc(a.short)}</button>`}
+        <h3 style="color:var(--navy);margin:20px 0 10px">Cómo sumarse</h3>
+        <div class="opts">${opts.map(([t,v,sub])=>`<button class="opt" data-ov="${v}" data-ot="${esc(t)}"><span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="p">${usd(v)}<small><br>vale ${usd(v*M())}</small></span></button>`).join("")}</div>
+        <button class="btn btn-gold" style="width:100%;margin-top:16px" id="dArea">Donar otro monto</button>
       </div></div>`;
   $("#areaList").style.display = "none"; $("#detail").classList.add("on");
   $("#back").onclick = closeDetail;
-  if (!a.funded) $("#dArea").onclick = () => openModal({ area: a.id });
-  $$("#detail .opt").forEach(b => b.onclick = () => openModal({ amount: +b.dataset.ov || null, area: a.id, title: b.dataset.ot }));
+  $("#dArea").onclick = () => openModal({ area: a.id });
+  $$("#detail .opt").forEach(b => b.onclick = () => openModal({ amount: +b.dataset.ov, area: a.id, title: b.dataset.ot }));
   $$("#detail .gallery img").forEach(i => i.onclick = () => lightbox(i.src));
   document.querySelector(".tabs").scrollIntoView({behavior:"smooth"});
 }
@@ -663,15 +667,15 @@ function closeDetail(){ $("#detail").classList.remove("on"); $("#areaList").styl
 /* ---------- donors ---------- */
 const ago = d => { const m = Math.floor((Date.now()-new Date(d))/60000);
   if (m < 1) return "recién"; if (m < 60) return `hace ${m} min`; if (m < 1440) return `hace ${Math.floor(m/60)} h`; const dd = Math.floor(m/1440); return dd === 1 ? "ayer" : `hace ${dd} días`; };
-const areaName = id => AREAS.find(a=>a.id===id)?.short;
+const shortName = a => a.short || a.name;
+const areaName = id => { const a = AREAS.find(a=>a.id===id); return a && shortName(a); };
 function renderDonors(){
   if (!DONORS.length){
     $("#donors").innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>Sé el primero en sumarte</b>Las donaciones aparecen acá apenas se confirma el pago.<br><br><button class="btn btn-gold" id="firstD">Donar ahora</button></div>`;
     $("#firstD").onclick = () => openModal({}); return;
   }
-  const q = $("#q").value.toLowerCase().trim(), s = $("#sort").value;
-  let list = DONORS.filter(d => !q || d.display_name.toLowerCase().includes(q) || (d.message||"").toLowerCase().includes(q) || (d.dedication||"").toLowerCase().includes(q));
-  list.sort(s==="amount"?(a,b)=>b.total_usd-a.total_usd : s==="name"?(a,b)=>a.display_name.localeCompare(b.display_name) : (a,b)=>new Date(b.approved_at)-new Date(a.approved_at));
+  /* De la más nueva a la más vieja */
+  const list = [...DONORS].sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at));
   $("#donors").innerHTML = list.map(d => `<div class="card donor">
     <div class="avatar">${esc((d.display_name.trim()[0]||"?").toUpperCase())}</div>
     <div><div class="name">${esc(d.display_name)}</div>
@@ -679,10 +683,8 @@ function renderDonors(){
       <div class="rec">${d.months>1?`${usd(d.amount_usd)}/mes × ${d.months} meses`:`Donó ${usd(d.total_usd)}`}</div>
       ${d.dedication?`<div class="ded">${esc(d.dedication)}</div>`:""}
       ${d.message?`<div class="msg">“${esc(d.message)}”</div>`:""}
-      <div class="when">${ago(d.approved_at)}${areaName(d.area)?` · ${esc(areaName(d.area))}`:""}${ambName(d.ambassador)?` · vía ${esc(ambName(d.ambassador))}`:""}</div></div></div>`).join("")
-    || `<p style="color:var(--muted)">No hay resultados.</p>`;
+      <div class="when">${ago(d.approved_at)}${areaName(d.area)?` · ${esc(areaName(d.area))}`:""}${ambName(d.ambassador)?` · vía ${esc(ambName(d.ambassador))}`:""}</div></div></div>`).join("");
 }
-$("#q").oninput = renderDonors; $("#sort").onchange = renderDonors;
 
 /* ---------- embajadores ---------- */
 const ambPct = a => Math.min(100, Math.floor(a.raised_usd / a.goal_usd * 100));
@@ -742,7 +744,8 @@ load(); setInterval(load, 20000);
    MODAL DE DONACIÓN (único / mensual por N meses)
    ===================================================================== */
 const st = { freq: "once", months: 12, split: false, title: "", cur: "ARS" };
-$("#mArea").innerHTML += AREAS.filter(a=>!a.funded).map(a=>`<option value="${a.id}">${esc(a.short)}</option>`).join("");
+$("#mArea").innerHTML += AREAS.map(a=>`<option value="${a.id}">${esc(shortName(a))}</option>`).join("");
+$("#mArea").onchange = () => { setTitle(""); upd(); };
 $("#monthChips").innerHTML = MONTH_OPTIONS.map(m=>`<button data-m="${m}">${m}</button>`).join("")
   + `<input id="mMonths" type="number" min="2" max="60" placeholder="Otro" aria-label="Otra cantidad de meses">`;
 
@@ -828,7 +831,9 @@ $("#mGo").onclick = async () => {
   const provider = prov();
   if (!provider || waiting()) return;
   const dedication = $("#mDed").checked && $("#mDedName").value.trim() ? `${$("#mDedType").value} ${$("#mDedName").value.trim()}` : "";
-  const msg = [st.title, $("#mMsg").value.trim()].filter(Boolean).join(" · ");
+  /* El nombre del proyecto ya queda en el destino; solo se anota si eligió algo puntual (p. ej. una computadora). */
+  const item = LEVELS.some(l => l.title === st.title) ? "" : st.title;
+  const msg = [item, $("#mMsg").value.trim()].filter(Boolean).join(" · ");
   $("#mGo").disabled = true; $("#mGo").textContent = "Conectando con el pago…"; err("");
   try {
     const r = await fetch(`${SUPABASE_URL}/functions/v1/create-donation`, { method: "POST",

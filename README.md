@@ -7,7 +7,8 @@ Página de donaciones estilo Charidy para la campaña **Binián Atid** (בניי
 - **Pago único o mensual** durante la cantidad de meses que elija el donante (2 a 60). Como en Charidy, el total comprometido suma al contador desde el primer pago.
 - **Mercado Pago** (en pesos, con la cotización configurada), **PayPal** (en dólares) y **transferencia bancaria** con comprobante (solo pago único). La página muestra solo los medios configurados.
 - **Embajadores:** cada uno con su link (`?ref=nombre-apellido`), su meta y su recaudación.
-- Dedicatorias (en honor / en memoria), mensaje, donación anónima y elección del área.
+- Dedicatorias (en honor / en memoria), mensaje, donación anónima y elección del proyecto.
+- **Seis proyectos:** becas, Reshet, Shoresh, vida judía, Bialik y museo (`AREAS` y `LEVELS` en `index.html`).
 
 ## Cómo está armado
 
@@ -50,4 +51,4 @@ Desde Supabase › Table editor:
 - `donations`: para cargar una donación en **efectivo**, agregar una fila con `provider = offline`, `status = approved`,
   `approved_at = now()`, `name`, `amount_usd` y `months`. Para sacar una donación del contador, cambiar `status` a `cancelled`.
 
-Textos, áreas e imágenes salen del *Binian-Atid-Dossier-2026*.
+Textos y montos siguen la campaña en Charidy; las imágenes salen de ahí y del *Binian-Atid-Dossier-2026*.

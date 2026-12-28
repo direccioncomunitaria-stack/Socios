@@ -4,7 +4,7 @@
 // Pago único o mensual por N meses (como en Charidy: el compromiso total cuenta en el termómetro).
 import { bankReady, cors, db, fnBase, json, mp, paypal, settings, withParams } from "../_shared/common.ts";
 
-const AREAS = ["agudas", "bialik"];
+const AREAS = ["becas", "reshet", "shoresh", "vida-judia", "bialik", "museo"];
 const BRAND = "Binián Atid · Comunidad Israelita de Santa Fe";
 const PROVIDERS = ["mercadopago", "paypal", "transfer"];
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

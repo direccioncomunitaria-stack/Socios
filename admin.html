@@ -135,7 +135,7 @@
         <option value="transfer">Transferencia</option>
           <option value="offline">Efectivo / carga manual</option>
       </select>
-      <select id="fArea"><option value="">Todas las áreas</option></select>
+      <select id="fArea"><option value="">Todos los proyectos</option></select>
       <select id="fType">
         <option value="">Único y mensual</option>
         <option value="once">Pago único</option>
@@ -151,7 +151,7 @@
           <th data-k="date">Fecha</th><th data-k="name">Donante</th><th data-k="email">Contacto</th>
           <th data-k="total_usd" class="num">Total USD</th><th data-k="amount_usd" class="num">Cuota</th>
           <th data-k="months" class="num">Meses</th><th data-k="payments_received" class="num">Pagos</th>
-          <th data-k="amount_ars" class="num">ARS</th><th data-k="provider">Medio</th><th data-k="area">Área</th>
+          <th data-k="amount_ars" class="num">ARS</th><th data-k="provider">Medio</th><th data-k="area">Proyecto</th>
           <th data-k="dedication">Dedicatoria / mensaje</th><th data-k="status">Estado</th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -172,6 +172,7 @@ const usd = n => "US$ " + Number(n || 0).toLocaleString("es-AR", {maximumFractio
 const ars = n => n ? "$ " + Number(n).toLocaleString("es-AR", {maximumFractionDigits: 0}) : "";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const PROV = {mercadopago: "Mercado Pago", paypal: "PayPal", transfer: "Transferencia", offline: "Efectivo / manual"};
+const AREA = {general: "General", becas: "Becas escolares", reshet: "Reshet – bolsones", shoresh: "Adultos mayores", "vida-judia": "Vida judía", bialik: "Escuela Bialik", museo: "Museo de la Memoria", agudas: "Agudas Ajim"};
 const STAT = {approved: "Aprobada", pending: "Pendiente", cancelled: "Cancelada", refunded: "Reintegrada"};
 
 let ambs = [], all = [], settings = null, sortKey = "date", sortDir = -1;
@@ -230,7 +231,7 @@ async function load() {
   renderAmbs(); fillCfg();
   const areas = [...new Set(all.map(r => r.area || "general"))].sort();
   const cur = $("#fArea").value;
-  $("#fArea").innerHTML = '<option value="">Todas las áreas</option>' + areas.map(a => `<option>${esc(a)}</option>`).join("");
+  $("#fArea").innerHTML = '<option value="">Todos los proyectos</option>' + areas.map(a => `<option value="${esc(a)}">${esc(AREA[a] || a)}</option>`).join("");
   $("#fArea").value = cur;
   kpis(); render();
 }
@@ -275,7 +276,7 @@ function render() {
     <td class="num">${r.months > 1 ? `${r.payments_received}/${r.months}` : ""}</td>
     <td class="num">${ars(r.amount_ars)}</td>
     <td>${PROV[r.provider] || esc(r.provider)}${r.provider_ref ? `<div class="small">${esc(r.provider_ref)}</div>` : ""}${r.transfer_currency ? `<div class="small">en ${r.transfer_currency === "USD" ? "dólares" : "pesos"}</div>` : ""}</td>
-    <td>${esc(r.area || "general")}${r.ambassador ? `<div class="small">vía ${esc(ambName(r.ambassador))}</div>` : ""}</td>
+    <td>${esc(AREA[r.area || "general"] || r.area)}${r.ambassador ? `<div class="small">vía ${esc(ambName(r.ambassador))}</div>` : ""}</td>
     <td>${r.dedication ? `<div>${esc(r.dedication)}</div>` : ""}${r.message ? `<div class="small">“${esc(r.message)}”</div>` : ""}</td>
     <td><span class="pill s-${esc(r.status)}">${STAT[r.status] || esc(r.status)}</span>${r.provider === "transfer" ? review(r) : ""}</td>
   </tr>`).join("") || '<tr><td colspan="12" class="small" style="padding:24px;text-align:center">No hay donaciones con estos filtros.</td></tr>';
